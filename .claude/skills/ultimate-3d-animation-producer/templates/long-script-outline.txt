@@ -1,0 +1,33 @@
+TITLE: Working title
+FORMAT: wide
+MUSIC: tense
+
+CAST
+Lead: woman, long hair, jacket, teal
+Rival: man, short hair, suit, maroon
+Friend: old man, balding, polo, yellow, glasses
+
+# PART 1, 0:00 to 1:30. Promise, want, obstacle. Lines that start with # are notes and are not filmed.
+SCENE: office, night
+Lead (scared, close): Someone has been answering my letters for a dead man.
+* Lead picks up the letter, shocked
+
+# PART 2. It gets worse because of what the lead chose.
+SCENE: street, rain
+Rival (suspicious): You should have left that letter sealed.
+Lead (confident): Then tell me who wrote it.
+
+# PART 3. What we believed is wrong. The clue was visible in part 1.
+SCENE: house, night
+* Lead opens the door, scared
+Friend (embarrassed): I hoped you would never find me.
+
+# PART 4. The cost. The hardest choice.
+SCENE: rooftop, sunset
+Lead (sad): If I tell them, you lose everything.
+Friend (love): I lost everything when I stopped writing.
+
+# PART 5. The object from the first scene returns with a new meaning.
+SCENE: office, morning
+* Lead puts down the letter, relieved
+Lead (hopeful): This time, I will sign the letter myself.

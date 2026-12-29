@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12241f">
+<title>Animation studio</title>
+<link rel="icon" href="icons/icon.svg">
+<link rel="stylesheet" href="css/cinema.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header><h1 id="name">Animation studio</h1><button id="projects" aria-haspopup="true">Projects</button></header>
+<section id="stagebox" aria-label="Preview">
+  <div id="screen"><canvas id="stage" aria-label="3D preview of the story"></canvas><div id="cap"></div></div>
+  <div class="row"><button id="play" disabled>Play</button><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position in the story"></div>
+  <p class="soft" id="status" role="status" style="margin:0">Loading the 3D preview…</p>
+</section>
+<main>
+  <section data-tab="projects" hidden>
+    <h2>New project</h2>
+    <p class="soft">Claude writes the script. You paste it back here.</p>
+    <label>What is the story about?<input id="topic" maxlength="300" placeholder="A lighthouse that only blinks for one person"></label>
+    <div class="row" style="margin-top:10px"><label>Length<select id="length"><option value="0.75">45 seconds</option><option value="1">1 minute</option><option value="3">3 minutes</option><option value="7">7 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label>Language<select id="lang"><option>English</option><option>Filipino</option><option>Taglish</option></select></label></div>
+    <div class="row" style="margin-top:12px"><button id="ask" class="main">Copy request for Claude</button><a class="btn" id="openclaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a><button id="blank">Start with an empty script</button></div>
+    <p class="soft" id="asked" role="status"></p>
+    <h2>Saved on this phone</h2><div id="saved"></div>
+  </section>
+  <section data-tab="story"><h2>Script</h2><textarea id="story" spellcheck="false" aria-label="Story script"></textarea><p class="soft" id="autosave" role="status"></p><ul id="warn" class="bad"></ul>
+    <h2>Film settings</h2><div class="row" id="settings"></div>
+    <h2>Scenes</h2><div id="scenes"></div>
+    <details><summary>Words the studio understands</summary><div id="words" class="soft"></div></details></section>
+  <section data-tab="cast" hidden><h2>Characters</h2><p class="soft">Changes are written into your script.</p><div id="cast"></div><div class="row" style="margin-top:12px"><label>Name<input id="newname" maxlength="24"></label><button id="addcast">Add character</button></div></section>
+  <section data-tab="review" hidden><h2>Story strength</h2><div id="review"></div><h2>Technical check</h2><p class="soft">Looks for clipping, missed grips, jumps and hidden faces, the same way the cloud does.</p><button id="check">Run the check</button><ul id="checked"></ul></section>
+  <section data-tab="film" hidden><h2>Make the video</h2><label>Quality<select id="quality"><option value="draft">Draft: rough, for testing</option><option value="long">Long: softer picture, for films over 3 minutes</option><option value="standard" selected>Standard: for Shorts and posting</option><option value="high">High: full 1080p, slowest</option></select></label><p class="soft" id="estimate"></p>
+    <div class="row"><button id="make" class="main" disabled>Make the video</button></div><p class="soft" id="next">This opens GitHub with your story filled in. Nothing is filmed until you tap Create there. Stories and videos in this repository are public.</p>
+    <details><summary>Use your own voices</summary><p class="soft">Name the recordings by line number and upload them, then start the film from the saved story file.</p><a class="btn" id="upload" target="_blank" rel="noopener">Upload recordings</a><div id="lines"></div></details>
+    <h2>Filming now and earlier</h2><div id="jobs"><p class="soft">Looking…</p></div><h2>Finished videos</h2><div id="videos"></div><button id="refresh">Refresh</button></section>
+  <section data-tab="system" hidden><h2>System</h2><p class="soft">Each line is tested when you open this page.</p><div id="system"></div><div class="row" style="margin-top:12px"><a class="btn" href="index.html">Quick editor</a><a class="btn" href="classic.html">First version</a></div></section>
+</main>
+<nav role="tablist" aria-label="Studio"><button role="tab" data-go="story">Script</button><button role="tab" data-go="cast">Cast</button><button role="tab" data-go="review">Review</button><button role="tab" data-go="film">Film</button><button role="tab" data-go="system">System</button></nav>
+<script type="module" src="js/cinema.js"></script>
+</body>
+</html>

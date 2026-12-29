@@ -1,0 +1,23 @@
+TITLE: The Last Umbrella
+FORMAT: vertical
+MUSIC: hopeful
+
+CAST
+Mara: teen girl, bob hair, jacket, teal
+Otis: old man, balding, polo, yellow, glasses
+
+SCENE: street, rain
+Mara (worried, run): Why is that old man giving away his only umbrella?
+* Otis gives the umbrella to Mara, happy
+Mara (confused): But you will get soaked.
+Otis (confident): Someone waited for me once. She never got to go home dry.
+
+SCENE: cafe, rain
+* Mara picks up the photo, curious
+Mara (shocked, close): Why is my grandmother in your picture?
+Otis (cry): Because this was her umbrella.
+
+SCENE: park, morning
+* Mara gives the umbrella to Otis, love
+Mara (hopeful): Then nobody waits in the rain again.
+Otis (happy): Not while we have one umbrella.
