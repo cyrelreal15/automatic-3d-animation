@@ -23,7 +23,7 @@ export function collect(storyFile, outDir) {
     if (!file) continue;
     let raw; try { raw = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-'], { maxBuffer: 1 << 28 }); } catch { notes.push(`Line ${l.id}: ${path.basename(file)} is not a sound file I can read.`); continue; }
     const m = measure(new Int16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + (raw.length & ~1)))); if (!m) { notes.push(`Line ${l.id}: ${path.basename(file)} is silent.`); continue; }
-    const wav = path.join(outDir, `${l.id}.wav`); execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(m.from), '-t', String(m.dur), '-i', file, '-ac', '1', '-ar', String(RATE), '-af', 'loudnorm=I=-17:TP=-2:LRA=9,aresample=48000', wav]); out[l.id] = { dur: m.dur, env: m.env };
+    const wav = path.join(outDir, `${l.id}.wav`); execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(m.from), '-t', String(m.dur), '-i', file, '-ac', '1', '-ar', String(RATE), '-af', 'loudnorm=I=-17:TP=-2:LRA=9,aresample=48000', wav]); const said = path.join(path.dirname(file), `${l.id}.json`); let ipa = null; if (fs.existsSync(said)) try { ipa = JSON.parse(fs.readFileSync(said, 'utf8')).ipa || null; } catch { /* spelling rules are used instead */ } out[l.id] = { dur: m.dur, env: m.env, ...(ipa ? { ipa } : {}) };
   }
   return { voices: out, notes, lines: st.scenes.flatMap((s) => s.lines).filter((x) => x.id) };
 }
