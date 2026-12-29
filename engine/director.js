@@ -37,7 +37,7 @@ export function planStory(src, voices = {}) {
       dur = Math.round(dur * FPS) / FPS; const t0 = t, t1 = t + dur, voiceAt = t0 + 0.12;
       if (l.text) { const L = { id: l.id, who: l.who, text: l.text, start: voiceAt, end: voiceAt + speak, scene: si, emo: l.cues[0]?.emo || null, voiced: !!v }; plan.lines.push(L); if (l.who !== 'NARRATOR') S.people[l.who]?.talk.push({ start: voiceAt, end: voiceAt + speak, text: l.text, env: v?.env || null }); }
       const now = (n) => S.people[n].beats[S.people[n].beats.length - 1];
-      for (const n of present) { const was = now(n); if (was.once && was.end <= t0 + 1e-6) S.people[n].beats.push({ ...was, act: was.posture === 'sit' ? 'sit' : was.posture ? was.act : 'stand', once: 0, moving: 0, leave: 0, off: was.leave ? 1 : was.off, start: t0, path: null }); }
+      for (const n of present) { const was = now(n); if (was.once && was.end <= t0 + 1e-6) S.people[n].beats.push({ ...was, act: was.posture === 'sit' ? 'sit' : was.posture ? was.act : 'stand', once: 0, moving: 0, leave: 0, off: was.leave ? 1 : was.off, start: t0, path: null, with: null, soft: 0, track: 0 }); }
       for (const c of l.cues) { const P = S.people[c.who]; if (!P) continue; const was = now(c.who); if (!c.act && !c.prop && !c.enter && !c.leave && !c.drop && was.with && was.start === t0) { if (c.emo) was.emo = c.emo; continue; } let A = c.act || (c.prop ? 'hold' : l.who === c.who ? 'talk' : /^(sit|lie|sleep)$/.test(was.act) ? was.act : 'stand'); if (c.leave || c.enter) A = c.act === 'run' ? 'run' : 'walk';
         const D = ACTIONS[A] || {}, po = D.posture || (A === 'stand' || D.move || /jump|dance|cheer/.test(A) ? null : was.posture), prop = c.drop ? null : D.prop || c.prop || (/hug|clap|pray|cover|cheer|climb|swim/.test(A) ? null : was.prop), b = { start: t0, end: t1, act: A, emo: c.emo || (l.who === c.who || D.pair ? was.emo : was.emo), posture: po, prop, to: c.to, once: !D.posture || A === 'wake', off: 0 };
         if (A === 'wake') { b.once = 0; } if (c.emo) moods[c.who] = c.emo; if (c.act === 'eat' && !prop && P.spot.chair) b.prop = 'plate';
@@ -83,10 +83,10 @@ export const headHeight = (look) => (BODY.hip + BODY.spine + BODY.chest + BODY.n
 
 export function stateAt(plan, t) {
   const si = max(0, plan.scenes.findIndex((s) => t < s.end - 1e-6)) , sIdx = t >= plan.duration - 1e-6 ? plan.scenes.length - 1 : si, S = plan.scenes[sIdx], shot = plan.shots.find((s) => t < s.end - 1e-6) || plan.shots.at(-1), people = [], where = {};
-  for (const [n, P] of Object.entries(S.people)) { const i = beatAt(P.beats, t); where[n] = { ...place(P, P.beats[i], t, S), i }; }
+  for (const [n, P] of Object.entries(S.people)) { const i = beatAt(P.beats, t); const b = P.beats[i], w = place(P, b, t, S), last = P.beats.slice(0, i).findLast((q) => q.start < b.start - 1e-6), k = smooth((t - b.start) / 0.5); if (last && k < 1 && !b.path && !last.off && !last.leave) { const v = place(P, last, b.start, S); w.x = lerp(v.x, w.x, k); w.z = lerp(v.z, w.z, k); if (!b.with) w.yaw = lerp(v.yaw, w.yaw, k); } where[n] = { ...w, i }; }
   const talker = Object.entries(S.people).find(([, P]) => P.talk.some((k) => t >= k.start && t <= k.end))?.[0];
   for (const [n, P] of Object.entries(S.people)) {
-    const w = where[n], b = P.beats[w.i], prev = P.beats[w.i - 1], L = plan.looks[n], c = info(n, L), k = P.talk.find((q) => t >= q.start - 0.02 && t <= q.end + 0.05);
+    const w = where[n], b = P.beats[w.i], prev = P.beats.slice(0, w.i).findLast((q) => q.start < b.start - 1e-6), L = plan.looks[n], c = info(n, L), k = P.talk.find((q) => t >= q.start - 0.02 && t <= q.end + 0.05);
     const beat = { ...b, talking: !!k, mouth: k ? speechShape(k.text, t - k.start, k.end - k.start, k.env) : [0, 0], dist: w.dist, moving: w.walking ? b.moving : 0, energy: /angry|laugh|shocked/.test(b.emo) ? 1.1 : /sad|cry|tired/.test(b.emo) ? 0.45 : 0.8 };
     if (b.path && !w.walking) beat.act = k ? 'talk' : 'stand';
     // Look at whoever is speaking, or at the person being spoken to.

@@ -17,8 +17,8 @@ from mathutils import Matrix, Quaternion, Vector
 
 QUALITY = {
     "draft": {"scale": 1 / 3, "samples": 4, "bounces": 1},
-    "standard": {"scale": 2 / 3, "samples": 8, "bounces": 2},
-    "high": {"scale": 1.0, "samples": 12, "bounces": 2},
+    "standard": {"scale": 2 / 3, "samples": 5, "bounces": 2},
+    "high": {"scale": 1.0, "samples": 10, "bounces": 2},
 }
 OFFSET = ("brow", "tear")  # these positions are added to the resting place
 
