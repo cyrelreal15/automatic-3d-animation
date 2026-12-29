@@ -12,7 +12,7 @@ export function groups(line, most = 4) { // short caption pieces, timed by lengt
   return out.map((g) => { const ws = g.map((w) => { const s = t; t += (weight(w) / total) * d; return { w, s, e: t }; }); return { start: ws[0].s, end: ws.at(-1).e, words: ws }; });
 }
 export function captionsASS(plan) {
-  const [W, H] = plan.size, tall = H > W, size = Math.round(tall ? W * 0.078 : H * 0.066), mv = Math.round(H * (tall ? 0.2 : 0.07)), clean = (s) => s.replace(/[{}\\]/g, '');
+  const [W, H] = plan.size, tall = H > W, size = Math.round(tall ? W * 0.088 : H * 0.066), mv = Math.round(H * (tall ? 0.2 : 0.07)), clean = (s) => s.replace(/[{}\\]/g, '');
   const head = `[Script Info]\nScriptType: v4.00+\nPlayResX: ${W}\nPlayResY: ${H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Cap,Poppins,${size},&H00FFFFFF,&H00FFFFFF,&H00141414,&H80000000,1,0,0,0,100,100,0,0,1,${Math.round(size * 0.1)},${Math.round(size * 0.04)},2,${Math.round(W * 0.07)},${Math.round(W * 0.07)},${mv},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;
   const ev = []; for (const l of plan.lines) for (const g of groups(l, tall ? 4 : 7)) g.words.forEach((x, i) => ev.push(`Dialogue: 0,${stamp(x.s)},${stamp(i === g.words.length - 1 ? g.end : g.words[i + 1].s)},Cap,,0,0,0,,${g.words.map((y, j) => (j === i ? `{\\1c&H4BD8FF&}${clean(y.w)}{\\1c&HFFFFFF&}` : clean(y.w))).join(' ')}`));
   return head + ev.join('\n') + '\n';

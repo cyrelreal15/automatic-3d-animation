@@ -22,7 +22,7 @@ In a Claude session on this repository it happens by itself. By hand: `npm run s
 Cycles runs on the processor. EEVEE needs a graphics card, which free cloud machines do not have, so it is not used. `blender/calibrate.py` draws three plain balls and checks that each lands where the preview engine says, within 3 pixels.
 
 ## Known limits
-- Free machines have no graphics card, so rendering takes time: about 13 seconds a frame at standard quality, measured on 2026-12-29 with 8 machines. That is roughly 35 to 45 minutes for a 40-second Short and 9 hours for a 10-minute film. `npm run check` estimates each story.
+- Free machines have no graphics card, so rendering takes time: about 13 seconds a frame at standard quality, measured on 2026-12-29 with 8 machines (before standard quality was made a little faster, so expect this or better). That is roughly 35 to 45 minutes for a 40-second Short and 9 hours for a 10-minute film. `npm run check` estimates each story.
 - The free voices speak English, not Filipino.
 - The Blender, Termux or other apps on a phone cannot be controlled by Claude or by this repository.
 - The two studios use different story formats and character models.
