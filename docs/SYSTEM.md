@@ -4,7 +4,7 @@
 1. **Phone**: `studio.html` previews the story with Three.js. `engine/` decides every pose, camera and model.
 2. **Check**: `tools/preflight.mjs` stops overlapping people, jumps and broken poses, and warns about hidden faces and captions that are too fast.
 3. **Voices**: your recordings first, then ElevenLabs if a key is saved, otherwise the free Kokoro voices (English).
-4. **Cloud render**: GitHub splits the film into parts of at most about 300 frames, 20 at once. Blender (Cycles) draws them. A crash or damaged frame is drawn again, up to three times.
+4. **Cloud render**: GitHub splits the film into parts of at most about 300 frames. Eight ran at once when measured. Blender (Cycles) draws them. A crash or damaged frame is drawn again, up to three times.
 5. **Finish**: `python/music.py` makes music and place sounds, FFmpeg joins everything, and `tools/verify.mjs` looks for black, frozen or flickering pictures, silence and distortion. A lost part stops the job and is named.
 
 ## Connections
@@ -22,7 +22,7 @@ In a Claude session on this repository it happens by itself. By hand: `npm run s
 Cycles runs on the processor. EEVEE needs a graphics card, which free cloud machines do not have, so it is not used. `blender/calibrate.py` draws three plain balls and checks that each lands where the preview engine says, within 3 pixels.
 
 ## Known limits
-- Free machines have no graphics card, so rendering takes time. Long films take hours, not minutes.
+- Free machines have no graphics card, so rendering takes time: about 13 seconds a frame at standard quality, measured on 2026-12-29 with 8 machines. That is roughly 35 to 45 minutes for a 40-second Short and 9 hours for a 10-minute film. `npm run check` estimates each story.
 - The free voices speak English, not Filipino.
 - The Blender, Termux or other apps on a phone cannot be controlled by Claude or by this repository.
 - The two studios use different story formats and character models.

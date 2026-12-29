@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), [
 const opt = (k, d) => { const i = rest.indexOf(`--${k}`); return i < 0 ? d : rest[i + 1]; }, read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), write = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o)); };
 const py = async (args, timeout) => { const r = await run(python(), args, { timeout, echo: true }); if (r.code) throw new Error(`${path.basename(args[0])} stopped: ${lastLine(r.err) || r.code}`); };
 export const STEP = { draft: 2, standard: 1, high: 1 }; // drafts draw every second frame
-// Each part must finish well inside GitHub's six hours, so long films get more parts (20 run at once).
+// Each part must finish well inside GitHub's six hours, so long films get more parts.
 export function chunks(frames, step, most = 120, least = 60, target = 240) { const units = Math.ceil(frames / step), n = Math.max(1, Math.min(most, units <= least * 16 ? Math.ceil(units / least) : Math.max(16, Math.ceil(units / target)))), out = []; for (let i = 0; i < n; i++) { const a = Math.floor((units * i) / n) * step, b = Math.min(frames, Math.floor((units * (i + 1)) / n) * step); out.push({ index: i, from: a, to: b }); } out.at(-1).to = frames; return out; }
 
 function makePlan(story, dir) { const v = collect(story, path.join(dir, 'voices')), plan = planStory(fs.readFileSync(story, 'utf8'), v.voices); plan.warnings.push(...v.notes); const look = preflight(plan); plan.errors = look.errors; plan.warnings.push(...look.warnings); if (!plan.frames) throw new Error('The story has no scenes to film.'); write(path.join(dir, 'plan.json'), plan); return plan; }
@@ -36,10 +36,13 @@ async function finishAll(dir, out) { const plan = read(path.join(dir, 'plan.json
 export function chunkCount(plan, seg) { const have = new Set(fs.existsSync(seg) ? fs.readdirSync(seg).filter((f) => f.endsWith('.mp4')).map((f) => parseInt(f, 10)) : []), file = path.join(path.dirname(seg), 'parts.json'); if (!fs.existsSync(file)) return have.size ? null : 'No finished parts were found.'; const lost = read(file).filter((c) => !have.has(c.from)); return lost.length ? `Parts ${lost.map((c) => c.index).join(', ')} are missing. Run those parts again.` : null; }
 const report = (p) => { console.log(`${p.title}: ${p.duration.toFixed(1)} s, ${p.scenes.length} scenes, ${p.shots.length} shots, ${p.lines.length} lines (${p.voicesMissing.length} without a voice), music ${p.music}`); for (const e of p.errors || []) console.log(`ERROR ${e}`); for (const w of p.warnings) console.log(`! ${w}`); };
 
+// Measured on GitHub's free machines on 2026-12-29: about 13 s a frame at standard quality, 8 machines at a time.
+export function cloudTime(frames, parts, perFrame = 13, machines = 8) { const h = (Math.ceil(parts / machines) * ((frames / parts) * perFrame + 90)) / 3600; return h < 1.5 ? `${Math.max(5, Math.round((h * 60) / 5) * 5)} minutes` : `${Math.round(h)} hours`; }
+
 async function main() {
   const q = opt('quality', 'standard'), dir = opt('dir', 'build'); if (!STEP[q]) throw new Error('Quality is draft, standard or high.');
   switch (cmd) {
-    case 'check': { const p = planStory(fs.readFileSync(file, 'utf8')), look = preflight(p); p.errors = look.errors; p.warnings.push(...look.warnings); report(p); const n = Math.ceil(p.frames / STEP[q]); console.log(`Cloud plan: ${n} frames in ${chunks(p.frames, STEP[q]).length} parts`); if (look.errors.length) process.exitCode = 1; break; }
+    case 'check': { const p = planStory(fs.readFileSync(file, 'utf8')), look = preflight(p); p.errors = look.errors; p.warnings.push(...look.warnings); report(p); const n = Math.ceil(p.frames / STEP[q]); console.log(`Cloud plan: ${n} frames in ${chunks(p.frames, STEP[q]).length} parts${q === 'standard' ? `, about ${cloudTime(n, chunks(p.frames, 1).length)}` : ''}`); if (look.errors.length) process.exitCode = 1; break; }
     case 'lines': for (const l of planStory(fs.readFileSync(file, 'utf8')).lines) console.log(`${l.id}\t${l.who}\t${l.emo || ''}\t${l.text}`); break;
     case 'voices': {
       const out = path.join(dir, 'voices'), key = process.env.ELEVENLABS_API_KEY, engine = opt('engine', key ? 'elevenlabs' : 'free');

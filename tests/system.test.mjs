@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { MODELS, ROOT, python, retry, run } from '../tools/env.mjs';
 import { inspect, missingFrames, pngWhole } from '../tools/verify.mjs';
 import { crowding, hit, preflight, readable } from '../tools/preflight.mjs';
-import { chunkCount, chunks, renderPart } from '../tools/studio.mjs';
+import { chunkCount, chunks, cloudTime, renderPart } from '../tools/studio.mjs';
 import { castVoices, collect, freeVoices, isFilipino } from '../tools/voices.mjs';
 import { backup } from '../tools/backup.mjs';
 import { planStory } from '../engine/director.js';
@@ -31,7 +31,7 @@ test('rendering recovers from a crash and from a damaged frame', async () => {
 test('drafts number their frames correctly', async () => { const d = tmp(); fs.writeFileSync(path.join(d, 'plan.json'), JSON.stringify(planStory(TEXT))); let got; await renderPart(d, 10, 20, 'draft', { draw: async (b, s) => { got = JSON.parse(fs.readFileSync(b, 'utf8')).frames; got.forEach((f) => fs.writeFileSync(path.join(s, `${String(f.f).padStart(6, '0')}.png`), png())); } }); assert.deepEqual(got.map((f) => f.f), [5, 6, 7, 8, 9]); assert.ok(Math.abs(got[0].t - 10.5 / 30) < 1e-3); });
 test('damaged pictures are recognised', () => { const d = tmp(), f = path.join(d, 'a.png'); fs.writeFileSync(f, png()); assert.ok(pngWhole(f)); assert.ok(!pngWhole(f, [9, 9])); fs.writeFileSync(f, png(true)); assert.ok(!pngWhole(f)); assert.ok(!pngWhole(path.join(d, 'none.png'))); });
 test('a lost cloud part is named, never skipped', () => { const d = tmp(), s = path.join(d, 'segments'); assert.match(chunkCount({}, s), /No finished parts/); fs.mkdirSync(s); fs.writeFileSync(path.join(d, 'parts.json'), JSON.stringify([{ index: 0, from: 0 }, { index: 1, from: 60 }])); fs.writeFileSync(path.join(s, '0000000.mp4'), ''); assert.match(chunkCount({}, s), /Parts 1 are missing/); fs.writeFileSync(path.join(s, '0000060.mp4'), ''); assert.equal(chunkCount({}, s), null); });
-test('a 15 minute film splits into parts that fit the cloud time limit', () => { for (const min of [1, 6, 15]) { const c = chunks(min * 1800, 1); assert.ok(c.length <= 256); assert.ok(Math.max(...c.map((x) => x.to - x.from)) <= 300, `${min} min`); } });
+test('a 15 minute film splits into parts that fit the cloud time limit', () => { for (const min of [1, 6, 15]) { const c = chunks(min * 1800, 1); assert.ok(c.length <= 256); assert.ok(Math.max(...c.map((x) => x.to - x.from)) <= 300, `${min} min`); } assert.match(cloudTime(1147, 16), /^\d+ minutes$/); assert.match(cloudTime(18000, 75), /^\d+ hours$/); });
 test('overlapping people, blocked views and fast captions are found', () => {
   assert.deepEqual(crowding([{ name: 'A', x: 0, z: 0 }, { name: 'B', x: 0.1, z: 0 }, { name: 'C', x: 2, z: 0 }]), ['A and B overlap']); assert.deepEqual(crowding([{ name: 'A', x: 0, z: 0, pair: 'B' }, { name: 'B', x: 0.1, z: 0 }]), []);
   const wall = [{ name: 'wall', v: [-1, -1, 0, 1, -1, 0, 0, 1, 0], f: [0, 1, 2] }]; assert.deepEqual(hit(wall, [0, 0, 2], [0, 0, -2]), { at: 2, name: 'wall' }); assert.equal(hit(wall, [3, 0, 2], [3, 0, -2]), null); assert.equal(hit(wall, [0, 0, 2], [0, 0, 1]), null);
