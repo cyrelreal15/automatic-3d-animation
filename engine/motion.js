@@ -1,7 +1,8 @@
 // Acting: what the body and face do at time t. Everything is a pure function of time, so any frame can be drawn on its own.
 import { euler, qmul, qinv, qrot, qx, qy, qz, slerp, ik2, add, sub, lerp, lerpV, clamp, smooth, ease, back, hash, wobble, QI } from './math.js';
 import { BODY as B } from './character.js';
-const { sin, cos, PI, abs, max, min, floor } = Math;
+export { speechShape } from './speech.js';
+const { sin, cos, PI, abs, max, min } = Math;
 
 // curve: smile, open: mouth, wide, by: brow height, br: brow tilt (+ sad, - angry), lid: eye closing, low: lower lid, head: [pitch, yaw, roll], chest pitch, tears
 export const EMOTIONS = {
@@ -12,18 +13,6 @@ export const EMOTIONS = {
   proud: { curve: 0.75, wide: 0.4, by: 0.012, lid: 0.15, low: 0.12, head: [-0.1, 0, 0], chest: -0.07 }, tired: { curve: -0.25, by: -0.006, br: 0.18, lid: 0.42, head: [0.14, 0, 0.04], chest: 0.09 }, thinking: { curve: -0.05, wide: -0.3, by: 0.014, br: -0.1, lid: 0.12, head: [-0.06, 0.12, 0.08] }, hopeful: { curve: 0.55, by: 0.022, br: 0.26, lid: -0.05, head: [-0.08, 0, 0] } };
 // posture: what the lower body is doing. A posture stays until another action changes it.
 export const ACTIONS = { stand: {}, talk: {}, walk: { move: 1 }, run: { move: 1 }, sit: { posture: 'sit' }, lie: { posture: 'lie' }, sleep: { posture: 'lie' }, wake: { posture: 'lie' }, kneel: { posture: 'kneel' }, pray: {}, wave: {}, point: {}, hug: { pair: 1 }, holdhands: { pair: 1 }, mano: { pair: 1 }, wipe: {}, cover: {}, think: {}, cheer: {}, clap: {}, dance: {}, jump: {}, climb: {}, swim: { posture: 'swim' }, eat: {}, cook: {}, sweep: { prop: 'broom' }, call: { prop: 'phone' }, text: { prop: 'phone' }, read: { prop: 'letter' }, hold: {}, give: {}, carry: {}, crossarms: {}, hips: {}, shrug: {}, nod: {}, shake: {}, bow: {}, fall: { posture: 'floor' }, reach: {}, shiver: {}, drive: { posture: 'sit' }, write: { prop: 'letter' } };
-
-const VOW = { a: [0.8, 0.35], e: [0.5, 0.75], i: [0.32, 0.95], o: [0.68, -0.55], u: [0.36, -0.75] };
-export function speechShape(text, t, dur, env) {
-  if (t < 0 || t > dur) return [0, 0];
-  const letters = text.toLowerCase().normalize('NFD').replace(/[^a-z ,.!?…-]/g, ''), marks = [];
-  for (const c of letters) { if (VOW[c]) marks.push(c); else if (/[,.!?…-]/.test(c)) marks.push('', ''); }
-  if (!marks.length) return [0, 0];
-  const x = (t / dur) * marks.length, i = min(marks.length - 1, floor(x)), sh = VOW[marks[i]] || [0, 0], k = sin(PI * clamp(x - i)) ** 0.7;
-  let o = sh[0] * k, w = sh[1] * (0.4 + 0.6 * k);
-  if (env && env.length) { const e = env[min(env.length - 1, floor((t / dur) * env.length))]; o = lerp(0.35, 1, k) * sh[0] * clamp(e * 1.5); if (!sh[0]) o = 0.45 * clamp(e * 1.4); }
-  return [o, w];
-}
 
 const REST = (s) => ({ h: [0.055 * s, -0.425, 0.035], pole: [0.35 * s, -0.1, -1], r: [0, 0, 0.0], curl: 0.35 });
 function base() { return { hips: [0, 0, 0], hr: [0, 0, 0], sp: [0, 0, 0], ch: [0, 0, 0], hd: [0, 0, 0], feet: { L: [0.1, B.ankle, 0], R: [-0.1, B.ankle, 0] }, fp: { L: [0, 0.16, 0], R: [0, -0.16, 0] }, arm: { L: REST(1), R: REST(-1) }, sit: 0, lift: 0, gaze: [0, 0], face: {} }; }

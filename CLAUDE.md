@@ -16,6 +16,7 @@ The owner works only from an Android phone. Give steps they can do in Chrome, th
 - `engine/` is plain JavaScript with no dependencies. The phone preview (`studio.html`) and the cloud render both use it, so a pose, camera or model is written once.
   `story.js` reads text, `director.js` makes the plan and cameras, `motion.js` acts, `character.js`, `look.js` and `sets.js` model, `bake.js` packs frames.
 - `blender/render.py` draws baked frames with Cycles on the CPU. EEVEE needs a graphics card, so do not switch to it.
+- `engine/speech.js` is the lip-sync. `npm run still` draws single pictures; look at them after changing models, motion, light or cameras.
 - `python/music.py` makes music and sounds. `tools/finish.mjs` joins and checks the MP4.
 - `tools/preflight.mjs` finds clipping, jumps and hidden faces before drawing. `tools/verify.mjs` checks finished pictures and sound. `tools/doctor.mjs` tests the installation.
 - `mcp/studio.mjs` is the local MCP server for Claude Code: headless Blender, checks, health. `mcp/worker.js` is the remote one for Claude chats (Cloudflare Workers).

@@ -1,10 +1,12 @@
 {
   "name": "automatic-3d-animation",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "Phone-controlled 3D animation studio: Three.js editor and preview, Blender cloud rendering, FFmpeg finishing",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "setup": "bash tools/setup.sh",
     "doctor": "node tools/doctor.mjs",
@@ -13,7 +15,15 @@
     "check": "node tools/studio.mjs check",
     "video": "node tools/studio.mjs make",
     "backup": "node tools/backup.mjs",
-    "start": "python3 -m http.server 8000"
+    "start": "python3 -m http.server 8000",
+    "versions": "node tools/inventory.mjs",
+    "still": "node tools/studio.mjs still",
+    "vendor": "node tools/vendor.mjs"
   },
-  "dependencies": { "three": "0.170.0" }
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

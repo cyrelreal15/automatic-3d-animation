@@ -18,7 +18,9 @@ npm run setup     install everything (Blender, Python, voices)
 npm run doctor    test every part for real
 npm test          automatic tests, no video
 npm run check -- stories/NAME.txt   find problems before filming
+npm run still -- stories/NAME.txt   draw one picture per scene, no video
+npm run versions  installed and newest version of every part
 npm run backup    save the full history and prove it restores
 ```
 
-Everything is free and open source: three.js and mp4-muxer (MIT), Blender (GPL), FFmpeg, Kokoro voices (Apache 2.0), Poppins ([OFL](assets/Poppins-LICENSE.txt)).
+Everything is free and open source: three.js, esbuild and mp4-muxer (MIT), Blender (GPL), FFmpeg, Kokoro voices (Apache 2.0), Poppins ([OFL](assets/Poppins-LICENSE.txt)).

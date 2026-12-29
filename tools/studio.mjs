@@ -7,6 +7,7 @@ import { planStory } from '../engine/director.js';
 import { bake } from '../engine/bake.js';
 import { collect, generate, freeVoices, isFilipino } from './voices.mjs';
 import { finish, encodeChunk } from './finish.mjs';
+import { stills, QUALITIES } from './still.mjs';
 import { python, run, retry, lastLine } from './env.mjs';
 import { missingFrames, inspect } from './verify.mjs';
 import { preflight } from './preflight.mjs';
@@ -40,7 +41,7 @@ const report = (p) => { console.log(`${p.title}: ${p.duration.toFixed(1)} s, ${p
 export function cloudTime(frames, parts, perFrame = 13, machines = 8) { const h = (Math.ceil(parts / machines) * ((frames / parts) * perFrame + 90)) / 3600; return h < 1.5 ? `${Math.max(5, Math.round((h * 60) / 5) * 5)} minutes` : `${Math.round(h)} hours`; }
 
 async function main() {
-  const q = opt('quality', 'standard'), dir = opt('dir', 'build'); if (!STEP[q]) throw new Error('Quality is draft, standard or high.');
+  const q = opt('quality', 'standard'), dir = opt('dir', 'build'); if (!STEP[q] && !(cmd === 'still' && QUALITIES.includes(q))) throw new Error('Quality is draft, standard or high. Single pictures can also use cinema.');
   switch (cmd) {
     case 'check': { const p = planStory(fs.readFileSync(file, 'utf8')), look = preflight(p); p.errors = look.errors; p.warnings.push(...look.warnings); report(p); const n = Math.ceil(p.frames / STEP[q]); console.log(`Cloud plan: ${n} frames in ${chunks(p.frames, STEP[q]).length} parts${q === 'standard' ? `, about ${cloudTime(n, chunks(p.frames, 1).length)}` : ''}`); if (look.errors.length) process.exitCode = 1; break; }
     case 'lines': for (const l of planStory(fs.readFileSync(file, 'utf8')).lines) console.log(`${l.id}\t${l.who}\t${l.emo || ''}\t${l.text}`); break;
@@ -54,8 +55,9 @@ async function main() {
     case 'part': console.log(await encodePart(file, +opt('from'), +opt('to'), q)); break;
     case 'finish': { const r = await finishAll(file, opt('out', 'out')); console.log(JSON.stringify(r, null, 2)); if (!r.ok) process.exitCode = 1; break; }
     case 'make': { const p = makePlan(file, dir); report(p); if (p.errors.length && !rest.includes('--force')) throw new Error('Fix the errors above first.'); write(path.join(dir, 'parts.json'), chunks(p.frames, STEP[q])); fs.rmSync(path.join(dir, 'segments'), { recursive: true, force: true }); for (const c of chunks(p.frames, STEP[q])) await encodePart(dir, c.from, c.to, q); const r = await finishAll(dir, opt('out', 'out')); console.log(JSON.stringify(r, null, 2)); if (!r.ok) process.exitCode = 1; break; }
+    case 'still': { const at = opt('at'); for (const f of await stills(fs.readFileSync(file, 'utf8'), { at: at ? at.split(',').map(Number) : undefined, quality: q, out: opt('out', 'build/stills') })) console.log(`${f.seconds.toFixed(1)} s\t${f.file}`); break; }
     case 'blend': { const p = planStory(fs.readFileSync(file, 'utf8')), s = p.scenes[+opt('scene', 1) - 1]; if (!s) throw new Error('That scene does not exist.'); write('build/blend.json', bake(p, [Math.round((s.start + 1) * p.fps)])); await py([path.join(ROOT, 'blender/render.py'), 'build/blend.json', 'build', '--quality', 'high', '--blend', opt('out', `${p.slug}-scene${opt('scene', 1)}.blend`)], 600000); break; }
-    default: console.log(`Usage: node tools/studio.mjs COMMAND\n  check STORY                     read a story and list problems\n  lines STORY                     list spoken lines with their voice numbers\n  make STORY [--quality draft|standard|high] [--out DIR]   story to finished video\n  blend STORY --scene N           save a scene as a Blender file\n  voices STORY [--engine free|elevenlabs]   make missing voices\n  plan | part | finish            steps used by the cloud`);
+    default: console.log(`Usage: node tools/studio.mjs COMMAND\n  check STORY                     read a story and list problems\n  lines STORY                     list spoken lines with their voice numbers\n  make STORY [--quality draft|standard|high] [--out DIR]   story to finished video\n  still STORY [--at 2,9.5] [--quality cinema]   draw single pictures, one per scene unless you give times\n  blend STORY --scene N           save a scene as a Blender file\n  voices STORY [--engine free|elevenlabs]   make missing voices\n  plan | part | finish            steps used by the cloud`);
   }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(`Stopped: ${e.message}`); process.exit(1); });

@@ -13,12 +13,13 @@ import time
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Quaternion, Vector
 
 QUALITY = {
     "draft": {"scale": 1 / 3, "samples": 4, "bounces": 1},
     "standard": {"scale": 2 / 3, "samples": 5, "bounces": 2},
     "high": {"scale": 1.0, "samples": 10, "bounces": 2},
+    "cinema": {"scale": 1.0, "samples": 32, "bounces": 3},  # single pictures only: far too slow for a film
 }
 OFFSET = ("brow", "tear")  # these positions are added to the resting place
 
@@ -113,7 +114,8 @@ def pattern(n: Nodes, kind: str, base, mat: dict):
 
 def material(name: str, m: dict):
     mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
+    if mat.node_tree is None:  # new materials already have nodes; the old switch goes away in Blender 6
+        mat.use_nodes = True
     n = Nodes(mat.node_tree)
     bsdf = next(x for x in mat.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
     base = rgb(m["color"])
@@ -248,7 +250,9 @@ class World:
         T, inside = st["light"], bool(st["indoor"])
         w = bpy.data.worlds.new("world")
         bpy.context.scene.world = w
-        w.use_nodes = True
+        if w.node_tree is None:
+            w.use_nodes = True
+        w.cycles.sampling_method = "NONE"  # the sky is a soft gradient, so aiming light rays at it only costs time
         n = Nodes(w.node_tree)
         bg = next(x for x in w.node_tree.nodes if x.type == "BACKGROUND")
         geo = n.new("ShaderNodeTexCoord")
@@ -327,6 +331,8 @@ def setup(size, quality):
     c.use_denoising = True
     c.denoiser = "OPENIMAGEDENOISE"
     c.denoising_quality = "HIGH" if quality != "draft" else "FAST"
+    # Cleaning the helper pictures first took a third of each frame and was not visible at these sizes (40.8 dB against 41.8 dB).
+    c.denoising_prefilter = "ACCURATE" if quality in ("high", "cinema") else "FAST"
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces = q["bounces"] + 1, q["bounces"], 1
     c.transparent_max_bounces = 6
     c.caustics_reflective = c.caustics_refractive = False
@@ -341,17 +347,49 @@ def setup(size, quality):
     sc.view_settings.exposure = 0.0
 
 
+def finish_look(sc, strength: float = 1.0):
+    """Compositing: light spills softly from bright things, and the corners fall away so the eye stays on the faces."""
+    g = bpy.data.node_groups.new("finish", "CompositorNodeTree")
+    g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    n = Nodes(g)
+    src = n.new("CompositorNodeRLayers")
+    glow = n.new("CompositorNodeGlare", Threshold=1.0, Smoothness=0.4, Strength=0.1 * strength, Size=0.55)
+    glow.inputs["Type"].default_value, glow.inputs["Quality"].default_value = "Bloom", "Medium"
+    n.link(src.outputs["Image"], glow.inputs["Image"])
+    # Vignette from picture coordinates, so it is the same at every size and shape.
+    pos = n.new("CompositorNodeImageCoordinates")
+    n.link(src.outputs["Image"], pos.inputs["Image"])
+    away = n.new("ShaderNodeVectorMath", operation="DISTANCE")
+    away.inputs[1].default_value = (0.5, 0.54, 0)
+    n.link(pos.outputs["Normalized"], away.inputs[0])
+    fall = n.new("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP")
+    for k, v in {"From Min": 0.38, "From Max": 0.85, "To Min": 1.0, "To Max": 1.0 - 0.34 * strength}.items():
+        fall.inputs[k].default_value = v
+    n.link(away.outputs["Value"], fall.inputs["Value"])
+    mul = n.new("ShaderNodeVectorMath", operation="SCALE")
+    n.link(glow.outputs["Image"], mul.inputs[0])
+    n.link(fall.outputs[0], mul.inputs["Scale"])
+    out = n.new("NodeGroupOutput")
+    n.link(mul.outputs[0], out.inputs[0])
+    sc.compositing_node_group = g
+    sc.render.use_compositing = True
+    sc.render.compositor_device = "CPU"  # cloud machines have no graphics card
+
+
 def main(argv=None) -> int:
     a = argparse.ArgumentParser()
     a.add_argument("bake", type=Path)
     a.add_argument("out", type=Path)
     a.add_argument("--quality", choices=QUALITY, default="standard")
+    a.add_argument("--plain", action="store_true", help="leave out the glow and the darker corners")
     a.add_argument("--blend", type=Path, help="also save the first frame as a .blend file")
     o = a.parse_args(argv)
     data = json.loads(o.bake.read_text())
     o.out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup(data["size"], o.quality)
+    if not o.plain:
+        finish_look(bpy.context.scene)
     scene, world, start, done = None, None, time.time(), 0
     for fr in data["frames"]:
         target = o.out / f"{fr['f']:06d}.png"

@@ -6,7 +6,7 @@ import { PROP_MATS } from './character.js';
 const OFFSET = /^(brow|tear)/;
 export class Preview {
   constructor(canvas) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false }); this.r.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFSoftShadowMap; this.r.toneMapping = THREE.NeutralToneMapping; this.camera = new THREE.PerspectiveCamera(30, 9 / 16, 0.05, 160); this.at = -1; this.plan = null;
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false }); this.r.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap; this.r.shadowMap.autoUpdate = false; this.r.toneMapping = THREE.NeutralToneMapping; this.camera = new THREE.PerspectiveCamera(30, 9 / 16, 0.05, 160); this.at = -1; this.plan = null;
   }
   resize(w, h) { this.r.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
   setPlan(plan) { this.plan = plan; this.at = -1; }
@@ -26,7 +26,9 @@ export class Preview {
     this.at = i;
   }
   draw(t) {
-    if (!this.plan) return; const s = stateAt(this.plan, Math.min(t, this.plan.duration - 1e-3)); if (s.sceneIndex !== this.at) this.build(s.sceneIndex);
+    if (!this.plan) return; const s = stateAt(this.plan, Math.min(t, this.plan.duration - 1e-3)); const cut = s.sceneIndex !== this.at; if (cut) this.build(s.sceneIndex);
+    // Shadows are redrawn on every second frame while playing: half the work for a phone, and nobody sees it.
+    this.odd = !this.odd; if (cut || this.odd || Math.abs(t - this.last) > 0.05) this.r.shadowMap.needsUpdate = true; this.last = t;
     for (const p of s.people) { const { nodes, props } = this.people[p.id], root = nodes.root.g; root.visible = !p.hidden; root.position.set(p.x, (p.ps.pos.root?.[1] || 0) * p.size, p.z); root.scale.setScalar(p.size); root.rotation.set(0, p.yaw, 0); for (const [k, q] of Object.entries(p.ps.q)) nodes[k].g.quaternion.set(...q); for (const [k, v] of Object.entries(p.ps.pos)) if (k !== 'root') { const { g, rest } = nodes[k]; OFFSET.test(k) ? g.position.set(rest[0] + v[0], rest[1] + v[1], rest[2] + v[2]) : g.position.set(...v); } for (const [k, on] of Object.entries(p.ps.vis)) nodes[k].g.visible = on; for (const k of ['mouth', 'skirt']) nodes[k]?.g.children.forEach((o) => { const D = o.morphTargetDictionary; if (D) for (const [m, i] of Object.entries(D)) o.morphTargetInfluences[i] = p.ps.morph[m] || 0; }); for (const [k, g] of Object.entries(props)) g.visible = k === p.prop; }
     if (this.weather) this.weather.position.y = -((s.t * this.wx.speed) % this.wx.height); const c = s.camera; this.camera.position.set(...c.pos); this.camera.quaternion.set(...c.quat); if (this.camera.fov !== c.fov) { this.camera.fov = c.fov; this.camera.updateProjectionMatrix(); } this.r.render(this.scene, this.camera); return s;
   }

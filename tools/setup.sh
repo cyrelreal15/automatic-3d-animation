@@ -7,13 +7,13 @@ say() { echo "[setup] $*"; }
 need() { command -v "$1" >/dev/null 2>&1; }
 again() { local i; for i in 1 2 3; do "$@" && return 0; say "try $i failed: $1"; sleep $((i * 3)); done; return 1; }
 
-need node || { say "Node.js 20 or newer is required"; exit 1; }
-[ "$(node -p 'process.versions.node.split(".")[0]')" -ge 20 ] || { say "Node.js is too old: $(node -v)"; exit 1; }
+need node || { say "Node.js 22 or newer is required"; exit 1; }
+[ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ] || { say "Node.js is too old: $(node -v)"; exit 1; }
 if ! need ffmpeg || ! need ffprobe; then say "installing FFmpeg"; again sudo apt-get update -qq; again sudo apt-get install -y -qq ffmpeg; fi
 
 if [ ! -d node_modules/three ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then say "Node packages"; again npm ci --silent --no-audit --no-fund; fi
 
-STAMP=.venv/.ready; WANT="$(sha256sum python/requirements.txt | cut -d' ' -f1)"
+STAMP=.venv/.ready; WANT="$(cat blender/requirements.txt python/requirements.txt | sha256sum | cut -d" " -f1)"
 if [ "$(cat "$STAMP" 2>/dev/null || true)" != "$WANT" ]; then
   say "Blender and Python packages (about 1.1 GB)"
   if need uv; then

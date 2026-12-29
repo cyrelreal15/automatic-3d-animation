@@ -16,13 +16,26 @@
 | GitHub | Actions run the tests and the cloud render; Releases hold finished videos |
 
 ## Installing
-In a Claude session on this repository it happens by itself. By hand: `npm run setup && npm run doctor`. It needs Linux, Node 20+ and, for Blender 5.3, Python 3.13 (or `uv`, which fetches it).
+In a Claude session on this repository it happens by itself. By hand: `npm run setup && npm run doctor`. It needs Linux, Node 22+ and, for Blender 5.3, Python 3.13 (or `uv`, which fetches it).
+
+## Keeping it up to date
+`npm run versions` compares every part with its official registry. Upgrade one part at a time, then run `npm run doctor` and `npm test`.
+- After changing `three`, run `npm run vendor`. Three.js no longer ships a minified file, so the phone's copy is built here.
+- FFmpeg stays on Ubuntu's build, which gets security fixes by itself. The studio also passes its tests on FFmpeg 9.1.
+- Node 22, 24 and 26 pass the tests. The cloud uses 24.
+- GitHub Actions are pinned to exact commits, so nobody can change them under us.
+
+## Lip-sync
+`engine/speech.js` turns spelling into mouth shapes for Filipino, Taglish and English. Lips meet on M, B and P. With a recording, the shapes move only while there is sound. It works from spelling, not from the sound itself, so odd English spellings can be slightly off.
 
 ## Blender
+Every frame gets a soft glow and slightly darker corners in Blender's compositor (`--plain` leaves them out). `blender/abilities.py` proves that inverse kinematics, skinning, face shapes, rigid bodies, cloth, procedural modelling and glTF work here. Films use the studio's own pose engine instead of physics, because every frame must be drawable alone on any machine.
+
 Cycles runs on the processor. EEVEE needs a graphics card, which free cloud machines do not have, so it is not used. `blender/calibrate.py` draws three plain balls and checks that each lands where the preview engine says, within 3 pixels.
 
 ## Known limits
 - Free machines have no graphics card, so rendering takes time: about 13 seconds a frame at standard quality, measured on 2026-12-29 with 8 machines (before standard quality was made a little faster, so expect this or better). That is roughly 35 to 45 minutes for a 40-second Short and 9 hours for a 10-minute film. `npm run check` estimates each story.
+- The quick editor (`index.html`) still has its own simpler mouth movement.
 - The free voices speak English, not Filipino.
 - The Blender, Termux or other apps on a phone cannot be controlled by Claude or by this repository.
 - The two studios use different story formats and character models.

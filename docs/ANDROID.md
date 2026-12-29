@@ -24,17 +24,18 @@ You get two videos: the full one, with captions and soft music, and a **clean** 
 
 Your recordings always come first.
 
-Add the voices first, then the story. Saving the story starts the render.
+Add the voices first, then the story. Saving never starts a video by itself.
 
 1. Number the spoken lines from top to bottom: 01, 02, 03. Narrator lines count. Skip lines that start with `*`.
 2. Make each voice and name the files `01.mp3`, `02.mp3` and so on.
 3. On GitHub tap **Add file**, **Create new file**. Name it `stories/voices/my-story/readme.txt`, type anything, and tap **Commit changes**. This makes the folder.
 4. Open that folder, tap **Add file**, **Upload files**, choose your recordings, and commit.
-5. Go back to the main page, tap **Add file**, **Create new file**, and name it `stories/my-story.txt`. Paste the story and commit. Filming starts.
+5. Go back to the main page, tap **Add file**, **Create new file**, and name it `stories/my-story.txt`. Paste the story and commit.
+6. Open **Actions**, **Make video**, **Run workflow**, type `stories/my-story.txt`, and tap **Run workflow**. Filming starts.
 
 The two names must match: `my-story.txt` uses the voices in `voices/my-story`.
 
-If you change only the recordings later, open **Actions**, **Make video**, **Run workflow**, type `stories/my-story.txt`, and tap **Run workflow**.
+If you change the recordings later, do step 6 again.
 
 The mouths and the length of every shot follow your recordings.
 
