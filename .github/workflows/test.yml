@@ -30,7 +30,7 @@ jobs:
       - name: Health check
         run: node tools/doctor.mjs
       - name: Phone screen test
-        run: pip install -q playwright && python tests/phone.py --no-video phone-test
+        run: pip install -q playwright && python tests/phone.py --no-video phone-test && python tests/cinema.py phone-test/cinema
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: phone-screens, path: phone-test/*.png, retention-days: 7, if-no-files-found: ignore }
+        with: { name: phone-screens, path: phone-test/**/*.png, retention-days: 7, if-no-files-found: ignore }

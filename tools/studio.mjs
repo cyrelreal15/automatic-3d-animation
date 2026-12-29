@@ -9,14 +9,13 @@ import { collect, generate, freeVoices, isFilipino } from './voices.mjs';
 import { finish, encodeChunk } from './finish.mjs';
 import { python, run, retry, lastLine } from './env.mjs';
 import { missingFrames, inspect } from './verify.mjs';
+import { PER_FRAME, STEP, chunks, cloudTime } from '../engine/estimate.js';
 import { review, reviewText } from '../engine/retention.js';
 import { preflight } from './preflight.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), [cmd, file, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf(`--${k}`); return i < 0 ? d : rest[i + 1]; }, read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), write = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o)); };
 const py = async (args, timeout) => { const r = await run(python(), args, { timeout, echo: true }); if (r.code) throw new Error(`${path.basename(args[0])} stopped: ${lastLine(r.err) || r.code}`); };
-export const STEP = { draft: 2, long: 2, standard: 1, high: 1 }; // draft and long draw every second frame
-// Each part must finish well inside GitHub's six hours, so long films get more parts.
-export function chunks(frames, step, most = 120, least = 60, target = 240) { const units = Math.ceil(frames / step), n = Math.max(1, Math.min(most, units <= least * 16 ? Math.ceil(units / least) : Math.max(16, Math.ceil(units / target)))), out = []; for (let i = 0; i < n; i++) { const a = Math.floor((units * i) / n) * step, b = Math.min(frames, Math.floor((units * (i + 1)) / n) * step); out.push({ index: i, from: a, to: b }); } out.at(-1).to = frames; return out; }
+export { STEP, chunks, cloudTime };
 
 export function makePlan(story, dir) { const v = collect(story, path.join(dir, 'voices')), plan = planStory(fs.readFileSync(story, 'utf8'), v.voices); plan.warnings.push(...v.notes); const look = preflight(plan); plan.errors = look.errors; plan.warnings.push(...look.warnings); if (!plan.frames) throw new Error('The story has no scenes to film.'); write(path.join(dir, 'plan.json'), plan); return plan; }
 export async function renderPart(dir, from, to, quality, { draw = (b, shots, n) => py([path.join(ROOT, 'blender/render.py'), b, shots, '--quality', quality], 120000 + n * 180000) } = {}) {
@@ -37,9 +36,6 @@ export async function finishAll(dir, out) { const plan = read(path.join(dir, 'pl
 export function chunkCount(plan, seg) { const have = new Set(fs.existsSync(seg) ? fs.readdirSync(seg).filter((f) => f.endsWith('.mp4')).map((f) => parseInt(f, 10)) : []), file = path.join(path.dirname(seg), 'parts.json'); if (!fs.existsSync(file)) return have.size ? null : 'No finished parts were found.'; const lost = read(file).filter((c) => !have.has(c.from)); return lost.length ? `Parts ${lost.map((c) => c.index).join(', ')} are missing. Run those parts again.` : null; }
 const report = (p) => { console.log(`${p.title}: ${p.duration.toFixed(1)} s, ${p.scenes.length} scenes, ${p.shots.length} shots, ${p.lines.length} lines (${p.voicesMissing.length} without a voice), music ${p.music}`); for (const e of p.errors || []) console.log(`ERROR ${e}`); for (const w of p.warnings) console.log(`! ${w}`); };
 
-// Measured on GitHub's free machines on 2026-12-29: about 13 s a frame at standard quality, 8 machines at a time.
-const PER_FRAME = { standard: 13, long: 4.5 };
-export function cloudTime(frames, parts, perFrame = 13, machines = 8) { const h = (Math.ceil(parts / machines) * ((frames / parts) * perFrame + 90)) / 3600; return h < 1.5 ? `${Math.max(5, Math.round((h * 60) / 5) * 5)} minutes` : `${Math.round(h)} hours`; }
 
 async function main() {
   const q = opt('quality', 'standard'), dir = opt('dir', 'build'); if (!STEP[q]) throw new Error('Quality is draft, long, standard or high.');

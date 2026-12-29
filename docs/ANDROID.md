@@ -12,11 +12,11 @@ If GitHub says workflows are turned off, open the **Actions** tab and tap the gr
 
 ## B. Make a video
 
-1. Open the studio, write or paste a story, and tap **Update preview**.
-2. Choose a quality. Use **Draft** to test and **Standard** for posting.
+1. Open the studio and tap **Projects**. Write the topic, length and language, tap **Copy request for Claude**, and paste Claude's script into the **Script** tab. Or write your own.
+2. Use **Cast** to change people and **Review** to see what is weak. In **Film**, choose a quality: **Draft** to test, **Standard** for Shorts, **Long** for films over 3 minutes.
 3. Tap **Make the video**. GitHub opens with the story filled in. Tap **Create**.
 4. You can close the phone. The cloud keeps working.
-5. When it is done, the video is under **Your videos** in the studio, and GitHub posts a link on the page from step 3.
+5. When it is done, the video is under **Finished videos** in the **Film** tab, and GitHub posts a link on the page from step 3.
 
 You get two videos: the full one, with captions and soft music, and a **clean** one with neither, ready for CapCut. The release page also has subtitles (`.srt`) and a thumbnail.
 
@@ -55,7 +55,7 @@ Never paste the token or the key into a chat. If one leaks, delete the token on 
 
 | What you see | What to do |
 |---|---|
-| Red text under the story | It names the line. Fix that line and tap **Update preview**. |
+| Red text under the story | It names the line. Fix that line. The preview follows by itself. |
 | Preview is slow | Tap through the slider instead of playing. The final video is not affected. |
 | "The video stopped before it was finished" | Open the link and tap **Re-run failed jobs**. Finished parts are kept. |
 | Nothing starts after **Create** | The title must begin with `[render]`, and you must be signed in as the repository owner. |

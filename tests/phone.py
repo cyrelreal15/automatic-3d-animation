@@ -48,7 +48,7 @@ with sync_playwright() as p:
         check('this phone browser can encode H.264', n("VideoEncoder.isConfigSupported({codec:'avc1.640028',width:1080,height:1920,framerate:30}).then(r=>r.supported)"))
         g.set_viewport_size({'width': 839, 'height': 412}); g.wait_for_timeout(900); shot('8-landscape')
         c = ctx.new_page(); c.on('pageerror', lambda e: check('cinema page has no errors', False, str(e))); c.goto(f'http://127.0.0.1:{srv.server_port}/studio.html'); c.wait_for_function("!document.querySelector('#play').disabled", timeout=60000)
-        check('cinema page: preview starts', 'scene' in c.locator('#status').inner_text(), c.locator('#status').inner_text()); check('cinema page: nothing wider than the screen', c.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        check("cinema page: preview starts", "scene" in c.locator('#status').inner_text(), c.locator('#status').inner_text()); check('cinema page: nothing wider than the screen', c.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         c.goto(f'http://127.0.0.1:{srv.server_port}/classic.html'); check('original page is still served', '3D ANIMATION STUDIO' in c.content())
         b.close(); print('\nPictures:', OUT); sys.exit(bool(errors))
     n('(()=>{const f=JSON.parse(JSON.stringify(studio.film));f.shots=f.shots.slice(1,3);studio.setFilm(f)})()'); g.wait_for_timeout(500); g.locator('#record').tap(); shot('6-export'); g.locator('dialog button', has_text='Make video').tap(); g.wait_for_function("document.querySelector('dialog h2').textContent!=='Making your video'", timeout=900000); shot('7-done')
