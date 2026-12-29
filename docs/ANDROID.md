@@ -15,7 +15,7 @@ If GitHub says workflows are turned off, open the **Actions** tab and tap the gr
 1. Open the studio, write or paste a story, and tap **Update preview**.
 2. Choose a quality. Use **Draft** to test and **Standard** for posting.
 3. Tap **Make the video**. GitHub opens with the story filled in. Tap **Create**.
-4. You can close the phone. The cloud keeps working.
+4. You can close the phone. The cloud keeps working. **Standard** can take most of an hour for a 40 second story, and longer when GitHub is busy. **Draft** is much faster.
 5. When it is done, the video is under **Your videos** in the studio, and GitHub posts a link on the page from step 3.
 
 You get two videos: the full one, with captions and soft music, and a **clean** one with neither, ready for CapCut. The release page also has subtitles (`.srt`) and a thumbnail.
@@ -24,11 +24,17 @@ You get two videos: the full one, with captions and soft music, and a **clean** 
 
 Lines without a recording are filmed with captions and moving mouths, but no voice.
 
-1. Number the spoken lines from top to bottom: 01, 02, 03. Skip lines that start with `*`.
+Add the voices first, then the story. Saving the story starts the render.
+
+1. Number the spoken lines from top to bottom: 01, 02, 03. Narrator lines count. Skip lines that start with `*`.
 2. Make each voice and name the files `01.mp3`, `02.mp3` and so on.
-3. On GitHub open the `stories` folder. Tap **Add file**, **Create new file**, and name it `my-story.txt`. Paste the story. Do not commit it to `main` yet if you want the voices in the first render: add the voices first.
-4. To add voices, create `stories/voices/my-story/readme.txt` the same way (this makes the folder), open that folder, tap **Add file**, **Upload files**, and choose the recordings.
-5. Open **Actions**, **Make video**, **Run workflow**. Type `stories/my-story.txt` and tap **Run workflow**.
+3. On GitHub tap **Add file**, **Create new file**. Name it `stories/voices/my-story/readme.txt`, type anything, and tap **Commit changes**. This makes the folder.
+4. Open that folder, tap **Add file**, **Upload files**, choose your recordings, and commit.
+5. Go back to the main page, tap **Add file**, **Create new file**, and name it `stories/my-story.txt`. Paste the story and commit. Filming starts.
+
+The two names must match: `my-story.txt` uses the voices in `voices/my-story`.
+
+If you change only the recordings later, open **Actions**, **Make video**, **Run workflow**, type `stories/my-story.txt`, and tap **Run workflow**.
 
 The mouths and the length of every shot follow your recordings.
 
