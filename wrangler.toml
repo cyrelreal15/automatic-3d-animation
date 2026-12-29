@@ -1,0 +1,10 @@
+# Optional: deploys the Claude connector to Cloudflare Workers (free plan).
+# STUDIO_KEY and GITHUB_TOKEN are secrets. Add them in the Cloudflare dashboard, never in this file.
+name = "kuwento-studio"
+main = "mcp/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+keep_vars = true
+
+[vars]
+REPO = "cyrelreal15/automatic-3d-animation"
