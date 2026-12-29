@@ -23,7 +23,7 @@ export function collect(storyFile, outDir) {
     if (!file) continue;
     let raw; try { raw = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-'], { maxBuffer: 1 << 28 }); } catch { notes.push(`Line ${l.id}: ${path.basename(file)} is not a sound file I can read.`); continue; }
     const m = measure(new Int16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + (raw.length & ~1)))); if (!m) { notes.push(`Line ${l.id}: ${path.basename(file)} is silent.`); continue; }
-    const wav = path.join(outDir, `${l.id}.wav`); execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(m.from), '-t', String(m.dur), '-i', file, '-ac', '1', '-ar', String(RATE), '-af', 'loudnorm=I=-17:TP=-2:LRA=9,aresample=48000', wav]); out[l.id] = { dur: m.dur, env: m.env };
+    const wav = path.join(outDir, `${l.id}.wav`); execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(m.from), '-t', String(m.dur), '-i', file, '-ac', '1', '-ar', String(RATE), '-af', 'loudnorm=I=-17:TP=-2:LRA=9,aresample=48000', wav]); const said = path.join(path.dirname(file), `${l.id}.json`); let ipa = null; if (fs.existsSync(said)) try { ipa = JSON.parse(fs.readFileSync(said, 'utf8')).ipa || null; } catch { /* spelling rules are used instead */ } out[l.id] = { dur: m.dur, env: m.env, ...(ipa ? { ipa } : {}) };
   }
   return { voices: out, notes, lines: st.scenes.flatMap((s) => s.lines).filter((x) => x.id) };
 }
@@ -47,7 +47,7 @@ export function castVoices(cast, chosen = {}) { const used = new Set(Object.valu
 export async function freeVoices(storyFile, outDir) {
   const { voices, lines } = collect(storyFile, outDir), missing = lines.filter((l) => !voices[l.id]); if (!missing.length) return { made: 0 };
   const model = path.join(MODELS, 'kokoro-v1.0.int8.onnx'), bank = path.join(MODELS, 'voices-v1.0.bin'); if (!fs.existsSync(model) || !fs.existsSync(bank)) throw new Error('The free voices are not installed. Run: npm run setup');
-  const st = parseStory(fs.readFileSync(storyFile, 'utf8')), file = path.join(path.dirname(storyFile), 'free-voices.json'), who = castVoices(st.cast, fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}), made = path.join(outDir, 'made'), spec = path.join(outDir, 'voice-jobs.json');
+  const st = parseStory(fs.readFileSync(storyFile, 'utf8')), file = path.join(path.dirname(storyFile), 'free-voices.json'), book = path.join(path.dirname(storyFile), 'characters.json'), known = fs.existsSync(book) ? Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(book, 'utf8'))).filter(([n, c]) => c.voice && n in st.cast).map(([n, c]) => [n, c.voice])) : {}, who = castVoices(st.cast, { ...known, ...(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}) }), made = path.join(outDir, 'made'), spec = path.join(outDir, 'voice-jobs.json');
   fs.mkdirSync(made, { recursive: true }); fs.writeFileSync(spec, JSON.stringify({ model, voices: bank, jobs: missing.map((l) => ({ id: l.id, text: l.text, ...who[l.who] })) }));
   const r = await run(python(), [path.join(ROOT, 'python/voice.py'), spec, made], { timeout: 60000 + missing.length * 60000 }); fs.rmSync(spec, { force: true }); if (r.code) throw new Error(`The free voices stopped: ${lastLine(r.err)}`); return { made: missing.length };
 }

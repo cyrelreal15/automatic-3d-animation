@@ -1,4 +1,4 @@
-"""Draws baked frames with Blender (Cycles, CPU). Usage: python render.py bake.json OUT_DIR [--quality draft|standard|high]
+"""Draws baked frames with Blender (Cycles, CPU). Usage: python render.py bake.json OUT_DIR [--quality draft|long|standard|high]
 
 The story engine already decided every shape, pose and camera. This file adds materials, light, depth of field
 and the final picture. It runs without a screen, so it works on free cloud machines.
@@ -17,6 +17,7 @@ from mathutils import Quaternion, Vector
 
 QUALITY = {
     "draft": {"scale": 1 / 3, "samples": 4, "bounces": 1},
+    "long": {"scale": 1 / 2, "samples": 4, "bounces": 1},
     "standard": {"scale": 2 / 3, "samples": 5, "bounces": 2},
     "high": {"scale": 1.0, "samples": 10, "bounces": 2},
     "cinema": {"scale": 1.0, "samples": 32, "bounces": 3},  # single pictures only: far too slow for a film
@@ -207,6 +208,14 @@ class World:
                     o.parent = nodes["propR"][0]
                     props[name].append(o)
             self.people[pid] = {"nodes": nodes, "props": props}
+        self.objects = {}
+        for ob in data.get("objects", []):
+            e = self.empty("object." + ob["id"], self.root)
+            for p in ob["parts"]:
+                if p["mat"] not in pm:
+                    pm[p["mat"]] = material("prop." + p["mat"], prop_mats[p["mat"]])
+                make_mesh("object." + ob["id"], p["mesh"], pm[p["mat"]]).parent = e
+            self.objects[ob["id"]] = e
         cam = bpy.data.cameras.new("cam")
         self.cam = bpy.data.objects.new("cam", cam)
         sc.collection.objects.link(self.cam)
@@ -298,6 +307,12 @@ class World:
             for name, obs in q["props"].items():
                 for o in obs:
                     o.hide_render = name != p["prop"]
+            nodes["propR"][0].scale = (p.get("propScale", 1),) * 3
+        for ob in fr.get("objects", []):
+            e = self.objects[ob["id"]]
+            e.location = (0, -50, 0) if ob["hidden"] else ob["pos"]
+            e.rotation_quaternion = quat(ob["quat"])
+            e.scale = (ob["scale"],) * 3
         c = fr["camera"]
         self.cam.rotation_mode = "QUATERNION"
         self.cam.location = c["pos"]
@@ -330,7 +345,7 @@ def setup(size, quality):
     c.use_light_tree = False  # faster for these few lamps
     c.use_denoising = True
     c.denoiser = "OPENIMAGEDENOISE"
-    c.denoising_quality = "HIGH" if quality != "draft" else "FAST"
+    c.denoising_quality = "HIGH" if quality not in ("draft", "long") else "FAST"
     # Cleaning the helper pictures first took a third of each frame and was not visible at these sizes (40.8 dB against 41.8 dB).
     c.denoising_prefilter = "ACCURATE" if quality in ("high", "cinema") else "FAST"
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces = q["bounces"] + 1, q["bounces"], 1

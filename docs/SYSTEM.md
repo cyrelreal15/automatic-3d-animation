@@ -26,17 +26,18 @@ In a Claude session on this repository it happens by itself. By hand: `npm run s
 - GitHub Actions are pinned to exact commits, so nobody can change them under us.
 
 ## Lip-sync
-`engine/speech.js` turns spelling into mouth shapes for Filipino, Taglish and English. Lips meet on M, B and P. With a recording, the shapes move only while there is sound. It works from spelling, not from the sound itself, so odd English spellings can be slightly off.
+`engine/viseme.js` shapes the mouth. Free voices supply the real sounds that were spoken. Recordings use spelling rules for Filipino, Taglish and English, and move only while there is sound, so odd English spellings can be slightly off. Lips meet for at least one picture on M, B and P.
 
 ## Blender
 Every frame gets a soft glow and slightly darker corners in Blender's compositor (`--plain` leaves them out). `blender/abilities.py` proves that inverse kinematics, skinning, face shapes, rigid bodies, cloth, procedural modelling and glTF work here. Films use the studio's own pose engine instead of physics, because every frame must be drawable alone on any machine.
 
-Cycles runs on the processor. EEVEE needs a graphics card, which free cloud machines do not have, so it is not used. `blender/calibrate.py` draws three plain balls and checks that each lands where the preview engine says, within 3 pixels.
+Cycles runs on the processor. EEVEE needs a graphics card, which free cloud machines do not have. Tried without one on 2026-12-30, it did not finish a single picture in 200 seconds, so it is not used. `blender/calibrate.py` draws three plain balls and checks that each lands where the preview engine says, within 3 pixels.
 
 ## Known limits
 - Free machines have no graphics card, so rendering takes time: about 13 seconds a frame at standard quality, measured on 2026-12-29 with 8 machines (before standard quality was made a little faster, so expect this or better). That is roughly 35 to 45 minutes for a 40-second Short and 9 hours for a 10-minute film. `npm run check` estimates each story.
+- For films over 3 minutes use the **long** quality: half-size pictures, 15 drawings a second, enlarged to 1080p. On one test machine a picture took 6.0 s against 17.4 s for standard. That suggests about 2 hours for a 10-minute film instead of 9. It has not been measured in the cloud yet.
 - The quick editor (`index.html`) still has its own simpler mouth movement.
 - The free voices speak English, not Filipino.
 - The Blender, Termux or other apps on a phone cannot be controlled by Claude or by this repository.
 - The two studios use different story formats and character models.
-- Checks for clipping compare people with each other and look for hidden faces. They do not test every finger, sleeve or prop.
+- Checks for clipping compare people with each other and look for hidden faces. Every pick-up, hand-over, throw and door is measured, but not every finger, sleeve or piece of clothing.

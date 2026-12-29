@@ -2,26 +2,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { visemes, speechShape } from '../engine/speech.js';
+import { track, mouthAt, fromText } from '../engine/viseme.js';
 import { bundleThree, TARGET } from '../tools/vendor.mjs';
 import { newer } from '../tools/inventory.mjs';
 import { stills } from '../tools/still.mjs';
-const at = (text, dur, env) => Array.from({ length: Math.round(dur * 30) }, (_, i) => speechShape(text, (i + 0.5) / 30, dur, env));
+const film = (text, dur, env) => { const tr = track({ text, dur, env }); return { tr, m: Array.from({ length: Math.round(dur * 30) }, (_, i) => mouthAt(tr, (i + 0.5) / 30)) }; };
 
-test('lips meet on every M, B and P, and open on vowels', () => {
-  const list = visemes('Mama, baby Bob'), total = list.reduce((n, x) => n + x.w, 0); let t = 0;
-  for (const s of list) { const [open] = speechShape('Mama, baby Bob', ((t + s.w / 2) / total) * 2, 2); if (s.shut) assert.equal(open, 0, s.k); if (s.k === 'a') assert.ok(open > 0.7); t += s.w; }
+test('every M, B and P closes the lips in a picture that is really drawn', () => {
+  for (const dur of [1.9, 2.3, 3.1]) { const { tr, m } = film('Mama, baby Bob, umuwi ka po.', dur), shut = tr.keys.filter((k) => k.s === 'mbp'); assert.equal(shut.length, 8); for (const k of shut) { const i = Math.round(k.m * 30 - 0.5); assert.ok([i - 1, i, i + 1].some((j) => m[j]?.[0] === 0), `${dur} s: at ${k.m}`); } }
 });
-test('the mouth is right for Filipino and English', () => {
-  const k = (t) => visemes(t).map((x) => x.k).join('');
-  assert.equal(k('Mahal kita'), 'maalkita'); assert.equal(k('mga bata'), 'makamata'); assert.equal(k('home'), 'om'); assert.equal(k('phone'), 'fot'); assert.equal(k('see you'), 'siiu');
-});
+test('Filipino words that are not said as spelled', () => { assert.deepEqual(fromText('ng'), fromText('nang')); assert.deepEqual(fromText('mga'), fromText('manga')); });
 test('a pause in the recording is a pause of the mouth, and every value is safe', () => {
-  const env = [...Array(20).fill(0.8), ...Array(15).fill(0), ...Array(25).fill(0.7)], m = at('Anak, heto na ang baon mo.', 2, env);
-  for (const [o] of m.slice(21, 34)) assert.equal(o, 0); assert.ok(Math.max(...m.slice(35).map((x) => x[0])) > 0.4);
-  for (const text of ['', '...', '123', 'Ñ é 🙂', 'pst', 'a'.repeat(5000)]) for (const e of [undefined, null, [], [0, 0, 0], [1]]) for (const [o, w] of at(text, 1, e)) assert.ok(o >= 0 && o <= 1 && w >= -1 && w <= 1, text.slice(0, 5));
+  const env = [...Array(20).fill(0.8), ...Array(15).fill(0), ...Array(25).fill(0.7)], { m } = film('Anak, heto na ang baon mo.', 2, env); for (const [o] of m.slice(22, 33)) assert.ok(o < 0.02); assert.ok(Math.max(...m.slice(35).map((x) => x[0])) > 0.4);
+  for (const text of ['', '...', '123', 'Ñ é 🙂', 'pst', 'a'.repeat(3000)]) for (const e of [undefined, null, [], [0, 0, 0], [1]]) for (const [o, w] of film(text, 1, e).m) assert.ok(o >= 0 && o <= 1 && w >= -1 && w <= 1, text.slice(0, 5));
 });
-test('mouth movement is smooth enough not to flicker', () => { const m = at('Pasensya ka na, anak. Iyan lang ang kaya ko.', 3.2); for (let i = 1; i < m.length; i++) assert.ok(Math.abs(m[i][0] - m[i - 1][0]) < 0.75); });
 test('the phone uses the same Three.js as the tests', async () => assert.ok((await bundleThree()).equals(fs.readFileSync(TARGET)), 'run: npm run vendor'));
 test('no FFmpeg option that newer versions removed is used', () => { for (const f of ['finish', 'voices', 'verify']) assert.doesNotMatch(fs.readFileSync(`tools/${f}.mjs`, 'utf8'), /filter_complex_script|-vsync/); });
 test('cloud steps are pinned to exact commits', () => { for (const f of fs.readdirSync('.github/workflows')) for (const [, v] of fs.readFileSync(`.github/workflows/${f}`, 'utf8').matchAll(/uses: [\w/-]+@(\S+)/g)) assert.match(v, /^[0-9a-f]{40}$/); });

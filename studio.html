@@ -2,109 +2,43 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12241f">
-<title>Kuwento Studio</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f2b632'/><path d='M12 9l12 7-12 7z' fill='%2312241f'/></svg>">
-<style>
-@font-face{font-family:Poppins;src:url(assets/Poppins-Bold.ttf);font-weight:700;font-display:swap}
-:root{--bg:#12241f;--panel:#1b332c;--line:#33544a;--text:#f3efe2;--soft:#a9c0b5;--mango:#f2b632;--red:#ff8a6b;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;padding-bottom:40px}
-main{max-width:1080px;margin:auto;padding:16px;display:grid;gap:24px}
-h1,h2{font-family:Poppins,system-ui,sans-serif;line-height:1.2;margin:0}
-h1{font-size:24px}h2{font-size:18px;margin-bottom:10px}
-p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
-#screen{position:relative;background:#0a1512;border-radius:14px;overflow:hidden;margin:auto;height:min(62vh,640px);aspect-ratio:9/16;max-width:100%}
-#screen.wide{height:auto;width:100%;aspect-ratio:16/9}#screen.square{aspect-ratio:1}
-canvas{width:100%;height:100%;display:block}
-#cap{position:absolute;inset:auto 7% 19%;text-align:center;font:700 clamp(17px,2.7vh,25px)/1.25 Poppins,sans-serif;text-shadow:0 0 4px #000,0 2px 3px #000,0 0 2px #000;pointer-events:none}
-#cap b{color:#ffd84b}.wide #cap{bottom:6%}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-button,.btn,select{font:600 16px system-ui,sans-serif;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.main{background:var(--mango);border-color:var(--mango);color:#1c1a10;flex:1}
-button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
-button:disabled{opacity:.5}
-input[type=range]{flex:1;min-width:120px;min-height:48px;accent-color:var(--mango)}
-textarea{width:100%;min-height:300px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.55 ui-monospace,monospace;resize:vertical}
-ul{margin:8px 0;padding-left:20px}#warn li{color:var(--red)}
-details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
-details p{overflow-wrap:anywhere}
-.video{border-top:1px solid var(--line);padding:14px 0}.video .row{margin-top:8px}
-@media(min-width:860px){main{grid-template-columns:400px 1fr;align-items:start}#left{position:sticky;top:16px}}
-</style>
+<title>Animation studio</title>
+<link rel="icon" href="icons/icon.svg">
+<link rel="stylesheet" href="css/cinema.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<main>
-<section id="left" aria-label="Preview">
-  <div class="row" style="justify-content:space-between"><h1>Kuwento Studio</h1><a class="btn" href="index.html">Quick editor</a></div>
-  <p class="soft" id="status" role="status">Loading the 3D preview…</p>
+<header><h1 id="name">Animation studio</h1><button id="projects" aria-haspopup="true">Projects</button></header>
+<section id="stagebox" aria-label="Preview">
   <div id="screen"><canvas id="stage" aria-label="3D preview of the story"></canvas><div id="cap"></div></div>
-  <div class="row" style="margin-top:10px"><button id="play" disabled>Play</button><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position in the story"></div>
+  <div class="row"><button id="play" disabled>Play</button><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Position in the story"></div>
+  <p class="soft" id="status" role="status" style="margin:0">Loading the 3D preview…</p>
 </section>
-<section aria-label="Story">
-  <h2>Your story</h2>
-  <textarea id="story" spellcheck="false" aria-label="Story script"></textarea>
-  <ul id="warn"></ul>
-  <div class="row"><button id="update">Update preview</button><button id="sample">Example</button><select id="quality" aria-label="Video quality"><option value="draft">Draft, fastest</option><option value="standard" selected>Standard</option><option value="high">High, slowest</option></select></div>
-  <div class="row" style="margin-top:10px"><button id="make" class="main">Make the video</button></div>
-  <p class="soft" id="next">This opens GitHub with your story filled in. Tap <b>Create</b> there and the cloud starts filming. Stories and videos in this repository are public.</p>
-  <details><summary>Words the studio understands</summary><div id="words" class="soft"></div></details>
-  <h2 style="margin-top:20px">Your videos</h2>
-  <div id="videos"><p class="soft">Looking for finished videos…</p></div>
-  <button id="refresh">Refresh</button>
-</section>
+<main>
+  <section data-tab="projects" hidden>
+    <h2>New project</h2>
+    <p class="soft">Claude writes the script. You paste it back here.</p>
+    <label>What is the story about?<input id="topic" maxlength="300" placeholder="A lighthouse that only blinks for one person"></label>
+    <div class="row" style="margin-top:10px"><label>Length<select id="length"><option value="0.75">45 seconds</option><option value="1">1 minute</option><option value="3">3 minutes</option><option value="7">7 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></label><label>Language<select id="lang"><option>English</option><option>Filipino</option><option>Taglish</option></select></label></div>
+    <div class="row" style="margin-top:12px"><button id="ask" class="main">Copy request for Claude</button><a class="btn" id="openclaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a><button id="blank">Start with an empty script</button></div>
+    <p class="soft" id="asked" role="status"></p>
+    <h2>Saved on this phone</h2><div id="saved"></div>
+  </section>
+  <section data-tab="story"><h2>Script</h2><textarea id="story" spellcheck="false" aria-label="Story script"></textarea><p class="soft" id="autosave" role="status"></p><ul id="warn" class="bad"></ul>
+    <h2>Film settings</h2><div class="row" id="settings"></div>
+    <h2>Scenes</h2><div id="scenes"></div>
+    <details><summary>Words the studio understands</summary><div id="words" class="soft"></div></details></section>
+  <section data-tab="cast" hidden><h2>Characters</h2><p class="soft">Changes are written into your script.</p><div id="cast"></div><div class="row" style="margin-top:12px"><label>Name<input id="newname" maxlength="24"></label><button id="addcast">Add character</button></div></section>
+  <section data-tab="review" hidden><h2>Story strength</h2><div id="review"></div><h2>Technical check</h2><p class="soft">Looks for clipping, missed grips, jumps and hidden faces, the same way the cloud does.</p><button id="check">Run the check</button><ul id="checked"></ul></section>
+  <section data-tab="film" hidden><h2>Make the video</h2><label>Quality<select id="quality"><option value="draft">Draft: rough, for testing</option><option value="long">Long: softer picture, for films over 3 minutes</option><option value="standard" selected>Standard: for Shorts and posting</option><option value="high">High: full 1080p, slowest</option></select></label><p class="soft" id="estimate"></p>
+    <div class="row"><button id="make" class="main" disabled>Make the video</button></div><p class="soft" id="next">This opens GitHub with your story filled in. Nothing is filmed until you tap Create there. Stories and videos in this repository are public.</p>
+    <details><summary>Use your own voices</summary><p class="soft">Name the recordings by line number and upload them, then start the film from the saved story file.</p><a class="btn" id="upload" target="_blank" rel="noopener">Upload recordings</a><div id="lines"></div></details>
+    <h2>Filming now and earlier</h2><div id="jobs"><p class="soft">Looking…</p></div><h2>Finished videos</h2><div id="videos"></div><button id="refresh">Refresh</button></section>
+  <section data-tab="system" hidden><h2>System</h2><p class="soft">Each line is tested when you open this page.</p><div id="system"></div><div class="row" style="margin-top:12px"><a class="btn" href="index.html">Quick editor</a><a class="btn" href="classic.html">First version</a></div></section>
 </main>
-<script type="module">
-const $=(s)=>document.querySelector(s),status=(t)=>{$('#status').textContent=t};
-const host=location.hostname.match(/^(.+)\.github\.io$/),OWNER=host?host[1]:'cyrelreal15',REPO=host?location.pathname.split('/')[1]:'automatic-3d-animation',API=`https://api.github.com/repos/${OWNER}/${REPO}`;
-const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-const node=(tag,text,props={})=>Object.assign(document.createElement(tag),text!=null?{textContent:text}:{},props);
-let engine,view,plan,time=0,playing=false,last=0,captions=[];
-
-async function sample(){const r=await fetch('stories/ang-baon-ni-nanay.txt');return r.ok?r.text():''}
-$('#story').value=store.get('kuwento-story')||await sample();
-
-function captionAt(t){const g=captions.find((c)=>t>=c.start&&t<c.end),box=$('#cap');box.replaceChildren();if(!g||!plan.captions)return;g.words.forEach((w)=>box.append(node(t>=w.s&&t<w.e?'b':'span',w.w),' '))}
-function groups(l){const ws=l.text.split(/\s+/),tot=ws.reduce((n,w)=>n+w.length+2,0);let t=l.start,out=[],cur=[];ws.forEach((w,i)=>{const s=t;t+=(w.length+2)/tot*(l.end-l.start);cur.push({w,s,e:t});if(cur.length>=4||/[.!?…]$/.test(w)||i===ws.length-1){out.push({start:cur[0].s,end:t,words:cur});cur=[]}});return out}
-function size(){const b=$('#screen').getBoundingClientRect();view?.resize(Math.round(b.width),Math.round(b.height))}
-function show(){if(!plan?.frames)return;view.draw(time);captionAt(time);$('#seek').value=time;$('#seek').setAttribute('aria-valuetext',`${time.toFixed(0)} of ${plan.duration.toFixed(0)} seconds`)}
-function update(){
-  store.set('kuwento-story',$('#story').value);plan=engine.planStory($('#story').value);captions=plan.lines.flatMap(groups);
-  $('#warn').replaceChildren(...plan.warnings.map((w)=>node('li',w)));
-  if(!plan.frames){status('Write a line or two to see the preview.');$('#play').disabled=$('#make').disabled=true;return}
-  $('#screen').className=plan.format==='vertical'?'':plan.format;view.setPlan(plan);time=Math.min(time,plan.duration-.1);$('#seek').max=plan.duration;$('#play').disabled=$('#make').disabled=false;
-  status(`${plan.title}: ${Math.round(plan.duration)} seconds, ${plan.scenes.length} scene${plan.scenes.length>1?'s':''}`);size();show()
-}
-function tick(now){if(!playing)return;time+=Math.min(.1,(now-last)/1000);last=now;if(time>=plan.duration){time=0;setPlay(false)}show();requestAnimationFrame(tick)}
-function setPlay(on){playing=on;$('#play').textContent=on?'Pause':'Play';if(on){last=performance.now();requestAnimationFrame(tick)}}
-$('#play').onclick=()=>setPlay(!playing);
-$('#seek').oninput=(e)=>{setPlay(false);time=+e.target.value;show()};
-$('#update').onclick=()=>{time=0;update();$('#left').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('#story').onchange=()=>engine&&update();
-$('#sample').onclick=async()=>{const old=$('#story').value;if(old.trim())store.set('kuwento-story-before',old);$('#story').value=await sample();time=0;update()};
-$('#make').onclick=async()=>{
-  update();const story=$('#story').value.trim(),title=`[render] ${plan.title}`,body=`quality: ${$('#quality').value}\n\n\`\`\`text\n${story.replace(/```/g,'')}\n\`\`\``,base=`https://github.com/${OWNER}/${REPO}/issues/new`;
-  const url=`${base}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-  if(url.length<7000){window.open(url,'_blank','noopener');return}
-  try{await navigator.clipboard.writeText(body);$('#next').textContent='Your story is long, so I copied it. Paste it into the box on the GitHub page, then tap Create.';window.open(`${base}?title=${encodeURIComponent(title)}`,'_blank','noopener')}catch{$('#next').textContent='Your story is too long to send by link, and this browser blocked copying. Save it as a .txt file in the stories folder on GitHub instead.'}
-};
-async function videos(){
-  const box=$('#videos');try{
-    const [rel,runs]=await Promise.all([fetch(`${API}/releases?per_page=12`),fetch(`${API}/actions/workflows/render.yml/runs?per_page=5`)]);if(!rel.ok)throw new Error(rel.status===403?'GitHub is limiting requests. Try again in an hour.':'GitHub did not answer.');
-    const list=(await rel.json()).filter((r)=>r.tag_name.startsWith('video-')),busy=runs.ok?((await runs.json()).workflow_runs||[]).filter((r)=>r.status!=='completed'):[];box.replaceChildren();
-    for(const r of busy)box.append(node('p',`Filming now: ${r.display_title.replace('[render] ','')}`));
-    for(const r of list){const d=node('div',null,{className:'video'}),row=node('div',null,{className:'row'});d.append(node('strong',r.name||r.tag_name),node('p',new Date(r.published_at).toLocaleString(),{className:'soft'}));for(const a of r.assets.filter((a)=>/\.mp4$/.test(a.name)))row.append(node('a',`${a.name.endsWith('-clean.mp4')?'Clean version':'Full video'}, ${Math.max(1,Math.round(a.size/1e6))} MB`,{className:'btn',href:a.browser_download_url}));d.append(row);box.append(d)}
-    if(!box.children.length)box.append(node('p','No videos yet. Your first one appears here when it is ready.',{className:'soft'}))
-  }catch(e){box.replaceChildren(node('p',e.message||'You seem to be offline.',{className:'soft'}))}
-}
-$('#refresh').onclick=videos;videos();
-try{
-  const [d,p,s]=await Promise.all([import('./engine/director.js'),import('./engine/preview.js'),import('./engine/story.js')]);engine=d;view=new p.Preview($('#stage'));const v=s.vocabulary();
-  $('#words').append(...[['Places',Object.keys(v.places)],['Times',v.times],['Feelings',v.emotions],['Actions',v.actions],['Things to hold',v.props],['Cameras',[...v.cameras,...v.moves]]].map(([k,a])=>{const e=node('p');e.append(node('b',`${k}: `),a.join(', '));return e}));
-  addEventListener('resize',()=>{size();show()});update()
-}catch(e){console.error(e);status(`The preview could not start: ${e.message}. You can still write a story and make a video.`)}
-</script>
+<nav role="tablist" aria-label="Studio"><button role="tab" data-go="story">Script</button><button role="tab" data-go="cast">Cast</button><button role="tab" data-go="review">Review</button><button role="tab" data-go="film">Film</button><button role="tab" data-go="system">System</button></nav>
+<script type="module" src="js/cinema.js"></script>
 </body>
 </html>

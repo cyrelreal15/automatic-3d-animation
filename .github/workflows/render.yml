@@ -14,7 +14,7 @@ on:
       quality:
         description: Quality
         type: choice
-        options: [standard, draft, high]
+        options: [standard, long, draft, high]
         default: standard
 
 permissions:
