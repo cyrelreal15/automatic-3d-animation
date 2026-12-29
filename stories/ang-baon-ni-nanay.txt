@@ -1,0 +1,26 @@
+TITLE: Ang Baon ni Nanay
+FORMAT: vertical
+MUSIC: sad
+
+CAST
+Nanay: old woman, gray bun, red duster, apron
+Ben: boy, short hair, school uniform, backpack
+Teacher Liza: woman, bob hair, teacher, glasses, teal
+
+SCENE: bahay kubo, morning
+NARRATOR (Nanay cooks, tired. Ben stand, sad): Araw-araw, gumigising si Nanay nang alas-kuwatro para sa baon ko.
+Nanay (love, hold lunchbox): Anak, heto na ang baon mo.
+Ben (angry, crossarms): Itlog na naman? Nakakahiya, Nay!
+Nanay (sad, close): Pasensya ka na, anak. Iyan lang ang kaya ko.
+* Ben leaves running, angry. Nanay stand, cry. [close]
+
+SCENE: school, day
+Teacher Liza (worried, hold letter): Ben, alam mo bang hindi na kumakain ang Nanay mo?
+Ben (shocked, close, push): Po? Ano pong ibig n'yong sabihin?
+Teacher Liza (sad): Ibinibigay niya sa iyo ang nag-iisang itlog, araw-araw.
+Ben (cry, cover): Nay...
+
+SCENE: bahay kubo, sunset
+* Ben enters running, cry. Nanay sad. [wide]
+Ben (cry, hug Nanay): Nay, patawad po! Hati na tayo, ha?
+Nanay (love, to Ben): Busog na ako, anak, basta nandito ka.

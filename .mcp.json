@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "studio": { "type": "stdio", "command": "node", "args": ["mcp/studio.mjs"] }
+  }
+}

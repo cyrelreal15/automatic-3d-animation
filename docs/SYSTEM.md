@@ -1,0 +1,29 @@
+# System
+
+## How a film moves through it
+1. **Phone**: `studio.html` previews the story with Three.js. `engine/` decides every pose, camera and model.
+2. **Check**: `tools/preflight.mjs` stops overlapping people, jumps and broken poses, and warns about hidden faces and captions that are too fast.
+3. **Voices**: your recordings first, then ElevenLabs if a key is saved, otherwise the free Kokoro voices (English).
+4. **Cloud render**: GitHub splits the film into parts of at most about 300 frames, 20 at once. Blender (Cycles) draws them. A crash or damaged frame is drawn again, up to three times.
+5. **Finish**: `python/music.py` makes music and place sounds, FFmpeg joins everything, and `tools/verify.mjs` looks for black, frozen or flickering pictures, silence and distortion. A lost part stops the job and is named.
+
+## Connections
+| Tool | How it is connected |
+| --- | --- |
+| Claude Code | `CLAUDE.md`, `.mcp.json`, and a start hook that installs the studio in cloud sessions |
+| Blender MCP | `mcp/studio.mjs`: headless, because there is no Blender window to attach to |
+| Claude app chats | `mcp/worker.js`, a remote MCP server. Needs your own free Cloudflare account ([steps](ANDROID.md#e-claude-connector-optional)) |
+| GitHub | Actions run the tests and the cloud render; Releases hold finished videos |
+
+## Installing
+In a Claude session on this repository it happens by itself. By hand: `npm run setup && npm run doctor`. It needs Linux, Node 20+ and, for Blender 5.3, Python 3.13 (or `uv`, which fetches it).
+
+## Blender
+Cycles runs on the processor. EEVEE needs a graphics card, which free cloud machines do not have, so it is not used. `blender/calibrate.py` draws three plain balls and checks that each lands where the preview engine says, within 3 pixels.
+
+## Known limits
+- Free machines have no graphics card, so rendering takes time. Long films take hours, not minutes.
+- The free voices speak English, not Filipino.
+- The Blender, Termux or other apps on a phone cannot be controlled by Claude or by this repository.
+- The two studios use different story formats and character models.
+- Checks for clipping compare people with each other and look for hidden faces. They do not test every finger, sleeve or prop.

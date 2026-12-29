@@ -2,7 +2,10 @@
 Needs: pip install playwright, Google Chrome, ffmpeg. Run from the project folder."""
 import base64, functools, http.server, json, math, os, struct, subprocess, sys, tempfile, threading, wave
 from playwright.sync_api import sync_playwright
-OUT = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+VIDEO = '--no-video' not in sys.argv  # --no-video skips the export test, so no film is made
+OUT = args[0] if args else tempfile.mkdtemp()
+os.makedirs(OUT, exist_ok=True)
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=os.getcwd()))
@@ -41,6 +44,13 @@ with sync_playwright() as p:
     g.locator('#tabs button', has_text='Story').tap(); g.locator('button', has_text='Write it with Claude').tap(); g.locator('#answer').fill('Here it is!\n```json\n{"title":"Test","cast":[{"id":"a","name":"Ana","outfit":"dress"}],"shots":[{"place":"beach","dur":2,"actors":[{"cast":"a","act":"walk","x":-1,"tx":1}]}]}\n```\nEnjoy'); g.locator('button', has_text='Make film from answer').tap(); check('Claude answer opens', n('studio.film.title') == 'Test')
     g.locator('#undo').tap(); check('and can be undone', n('JSON.stringify(studio.film)') == saved)
     # Real export: two shots, one with the voice
+    if not VIDEO:
+        check('this phone browser can encode H.264', n("VideoEncoder.isConfigSupported({codec:'avc1.640028',width:1080,height:1920,framerate:30}).then(r=>r.supported)"))
+        g.set_viewport_size({'width': 839, 'height': 412}); g.wait_for_timeout(900); shot('8-landscape')
+        c = ctx.new_page(); c.on('pageerror', lambda e: check('cinema page has no errors', False, str(e))); c.goto(f'http://127.0.0.1:{srv.server_port}/studio.html'); c.wait_for_function("!document.querySelector('#play').disabled", timeout=60000)
+        check('cinema page: preview starts', 'scene' in c.locator('#status').inner_text(), c.locator('#status').inner_text()); check('cinema page: nothing wider than the screen', c.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        c.goto(f'http://127.0.0.1:{srv.server_port}/classic.html'); check('original page is still served', '3D ANIMATION STUDIO' in c.content())
+        b.close(); print('\nPictures:', OUT); sys.exit(bool(errors))
     n('(()=>{const f=JSON.parse(JSON.stringify(studio.film));f.shots=f.shots.slice(1,3);studio.setFilm(f)})()'); g.wait_for_timeout(500); g.locator('#record').tap(); shot('6-export'); g.locator('dialog button', has_text='Make video').tap(); g.wait_for_function("document.querySelector('dialog h2').textContent!=='Making your video'", timeout=900000); shot('7-done')
     head = g.locator('dialog h2').inner_text(); check('export finishes', head == 'Your film is ready', g.locator('dialog').inner_text()[:200])
     with g.expect_download() as d: g.locator('dialog button', has_text='Save video').tap()

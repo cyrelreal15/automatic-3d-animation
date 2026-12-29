@@ -1,0 +1,36 @@
+name: Tests
+# Checks the whole system on a clean machine. Makes no video, character or story.
+on:
+  push:
+    branches: [main, cinematic-studio]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: python/requirements.txt }
+      - uses: actions/cache@v5
+        with: { path: .models, key: "models-${{ hashFiles('tools/models.sha256') }}" }
+      - name: System libraries for Blender
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+      - run: bash tools/setup.sh
+      - run: npm test
+      - name: Health check
+        run: node tools/doctor.mjs
+      - name: Phone screen test
+        run: pip install -q playwright && python tests/phone.py --no-video phone-test
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: phone-screens, path: phone-test/*.png, retention-days: 7, if-no-files-found: ignore }

@@ -1,5 +1,5 @@
 // Keeps the studio working with no signal. Fresh files are used whenever the network answers.
-const CACHE = 'studio-v2';
+const CACHE = 'studio-v3';
 const FILES = ['./', 'index.html', 'css/studio.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'vendor/three.module.min.js', 'vendor/mp4-muxer.mjs',
   ...['app', 'data', 'export', 'figure', 'places', 'script', 'stage', 'store'].map((f) => `js/${f}.js`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
