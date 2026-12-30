@@ -1,0 +1,33 @@
+{
+ "at": "2026-12-30T00:06:55+00:00",
+ "projects": [
+  {
+   "folder": "examples/warm-mug",
+   "title": "The Warm Mug",
+   "format": "16:9",
+   "scenes": 2,
+   "shots": 8,
+   "seconds": 35,
+   "voices": "8/8",
+   "approved": false,
+   "previews": [
+    "examples/warm-mug/preview/gate.glb",
+    "examples/warm-mug/preview/still_warm.glb",
+    "examples/warm-mug/preview/table.glb"
+   ],
+   "stills": [
+    "examples/warm-mug/boards/1_gate.jpg",
+    "examples/warm-mug/boards/2_dare.jpg",
+    "examples/warm-mug/boards/3_table.jpg",
+    "examples/warm-mug/boards/4_lift_mug.jpg",
+    "examples/warm-mug/boards/5_still_warm.jpg",
+    "examples/warm-mug/boards/6_sip.jpg",
+    "examples/warm-mug/boards/7_confess.jpg",
+    "examples/warm-mug/boards/8_turn.jpg"
+   ],
+   "render": null,
+   "film": null,
+   "errors": []
+  }
+ ]
+}

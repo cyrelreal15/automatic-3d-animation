@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<title>Animation Studio</title>
+<link rel="manifest" href="panel/manifest.json">
+<link rel="stylesheet" href="panel/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header><h1 id="title">Animation Studio</h1><button id="save" class="quiet" aria-live="polite">Saved</button></header>
+<main id="main"><p class="note">Loading…</p></main>
+<nav id="nav" aria-label="Sections"></nav>
+<dialog id="dlg"></dialog>
+<script type="module" src="panel/app.js"></script>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

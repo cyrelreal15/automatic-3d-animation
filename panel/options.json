@@ -1,0 +1,340 @@
+{
+ "places": {
+  "living_room": [
+   "sofa1",
+   "sofa2",
+   "sofa3",
+   "sofa",
+   "coffee_table",
+   "chair",
+   "door"
+  ],
+  "bedroom": [
+   "bed",
+   "nightstand",
+   "door"
+  ],
+  "kitchen": [
+   "counter",
+   "table",
+   "chair1",
+   "chair2"
+  ],
+  "office": [
+   "desk",
+   "office_chair",
+   "desk2",
+   "visitor_chair",
+   "door"
+  ],
+  "classroom": [
+   "board",
+   "teacher_desk",
+   "desk1",
+   "seat1",
+   "desk2",
+   "seat2",
+   "desk3",
+   "seat3",
+   "desk4",
+   "seat4",
+   "desk5",
+   "seat5",
+   "desk6",
+   "seat6",
+   "door"
+  ],
+  "restaurant": [
+   "table1",
+   "chair1",
+   "chair2",
+   "table2",
+   "chair3",
+   "chair4",
+   "table3",
+   "chair5",
+   "chair6",
+   "table",
+   "door"
+  ],
+  "shop": [
+   "counter",
+   "door"
+  ],
+  "workshop": [
+   "bench",
+   "ladder",
+   "door"
+  ],
+  "street": [
+   "door",
+   "bench"
+  ],
+  "city": [],
+  "house": [
+   "door"
+  ],
+  "forest": [
+   "log"
+  ],
+  "mountain": [],
+  "beach": [],
+  "park": [
+   "bench",
+   "bench1",
+   "bench2"
+  ],
+  "fantasy": [],
+  "spaceship": [
+   "console",
+   "pilot_seat",
+   "door"
+  ],
+  "rooftop": [
+   "ledge"
+  ]
+ },
+ "times": [
+  "day",
+  "golden",
+  "night"
+ ],
+ "weather": [
+  "clear",
+  "cloudy",
+  "rain",
+  "snow",
+  "fog"
+ ],
+ "moods": [
+  "neutral",
+  "happy",
+  "sad",
+  "suspense",
+  "romantic",
+  "angry",
+  "scary",
+  "epic",
+  "dreamy"
+ ],
+ "props": {
+  "mug": "side",
+  "glass": "side",
+  "bottle": "side",
+  "sandwich": "side",
+  "apple": "side",
+  "hammer": "stick",
+  "flashlight": "stick",
+  "sword": "stick",
+  "umbrella": "stick",
+  "book": "flat",
+  "phone": "flat",
+  "letter": "flat",
+  "pen": "pinch",
+  "key": "pinch",
+  "ball": "side",
+  "box": "two",
+  "gift": "two",
+  "laptop": "two",
+  "plate": "two"
+ },
+ "actions": [
+  "walk",
+  "run",
+  "turn",
+  "jump",
+  "sit",
+  "stand",
+  "crouch",
+  "lie",
+  "wake",
+  "fall",
+  "climb",
+  "dance",
+  "gesture",
+  "wave",
+  "point",
+  "nod",
+  "shake_head",
+  "clap",
+  "cross_arms",
+  "react",
+  "punch",
+  "block",
+  "pick_up",
+  "place",
+  "drop",
+  "throw",
+  "drink",
+  "eat",
+  "write",
+  "type",
+  "use",
+  "open_door",
+  "close_door",
+  "touch",
+  "handshake",
+  "hug",
+  "wait",
+  "look",
+  "feel"
+ ],
+ "emotions": [
+  "neutral",
+  "happy",
+  "sad",
+  "angry",
+  "fear",
+  "shock",
+  "surprise",
+  "confused",
+  "excited",
+  "nervous",
+  "disappointed",
+  "curious",
+  "suspense",
+  "confident",
+  "love"
+ ],
+ "shot_sizes": [
+  "EWS",
+  "WS",
+  "MS",
+  "MCU",
+  "CU",
+  "ECU",
+  "OTS",
+  "TWO"
+ ],
+ "camera_moves": [
+  "static",
+  "push",
+  "pull",
+  "pan",
+  "tilt",
+  "track",
+  "orbit",
+  "crane",
+  "zoom",
+  "handheld"
+ ],
+ "sounds": [
+  "step",
+  "run",
+  "land",
+  "thud",
+  "hit",
+  "whoosh",
+  "clap",
+  "grab",
+  "set",
+  "knock",
+  "latch",
+  "creak",
+  "shut",
+  "sip",
+  "bite",
+  "keys",
+  "scribble",
+  "heartbeat",
+  "boom",
+  "riser",
+  "ding",
+  "phone",
+  "thunder",
+  "glass"
+ ],
+ "hair": [
+  "none",
+  "short",
+  "spiky",
+  "side",
+  "long",
+  "bob",
+  "ponytail",
+  "bun",
+  "curly",
+  "afro",
+  "mohawk"
+ ],
+ "hats": [
+  "cap",
+  "beanie",
+  "hardhat",
+  "fedora",
+  "police",
+  "chef",
+  "crown",
+  "party"
+ ],
+ "face": [
+  "glasses",
+  "sunglasses",
+  "beard",
+  "moustache",
+  "headphones",
+  "eyepatch"
+ ],
+ "tops": [
+  "none",
+  "tshirt",
+  "tank",
+  "shirt",
+  "hoodie",
+  "jacket",
+  "suit",
+  "uniform",
+  "coat",
+  "dress"
+ ],
+ "bottoms": [
+  "none",
+  "pants",
+  "shorts",
+  "skirt"
+ ],
+ "shoes": [
+  "none",
+  "sneakers",
+  "boots",
+  "dress"
+ ],
+ "cloths": [
+  "cotton",
+  "denim",
+  "leather",
+  "silk",
+  "wool"
+ ],
+ "patterns": [
+  "plain",
+  "stripes",
+  "checks",
+  "dots"
+ ],
+ "free_voices": {
+  "am_michael": "warm adult man",
+  "am_fenrir": "deep, tense man",
+  "am_puck": "lively young man",
+  "am_adam": "plain adult man",
+  "am_onyx": "low, serious man",
+  "am_echo": "calm young man",
+  "bm_george": "British older man",
+  "bm_lewis": "British deep man",
+  "bm_fable": "British storyteller",
+  "af_heart": "warm young woman",
+  "af_bella": "expressive woman",
+  "af_nicole": "soft, whispering woman",
+  "af_sarah": "clear adult woman",
+  "af_sky": "light young woman",
+  "af_nova": "confident woman",
+  "bf_emma": "British woman",
+  "bf_isabella": "British older woman",
+  "bf_lily": "British girl"
+ },
+ "formats": [
+  "16:9",
+  "9:16",
+  "1:1"
+ ]
+}
