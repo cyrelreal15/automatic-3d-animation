@@ -1,0 +1,93 @@
+{
+ "at": "2026-12-30T00:06:48+00:00",
+ "processors": 2,
+ "python": "3.13.18",
+ "disk_free_gb": 58,
+ "checks": [
+  {
+   "name": "Blender",
+   "ok": true,
+   "detail": "5.3.1 drew a test picture on CPU",
+   "required": true,
+   "seconds": 22.6
+  },
+  {
+   "name": "FFmpeg",
+   "ok": true,
+   "detail": "6.1.1-3ubuntu5, H.264 and AAC encoders work",
+   "required": true,
+   "seconds": 0.3
+  },
+  {
+   "name": "FFprobe",
+   "ok": true,
+   "detail": "measures a sound file correctly",
+   "required": true,
+   "seconds": 0.1
+  },
+  {
+   "name": "Object physics",
+   "ok": true,
+   "detail": "a dropped ball falls, bounces and comes to rest on the ground",
+   "required": true,
+   "seconds": 0.2
+  },
+  {
+   "name": "Free voices (Kokoro)",
+   "ok": true,
+   "detail": "Kokoro spoke 1.4s of English",
+   "required": true,
+   "seconds": 8.1
+  },
+  {
+   "name": "Lip sync (Rhubarb)",
+   "ok": true,
+   "detail": "Rhubarb found 13 mouth shapes in a spoken line",
+   "required": true,
+   "seconds": 9.2
+  },
+  {
+   "name": "Sound and music",
+   "ok": true,
+   "detail": "24 sound effects and 9 music moods made in code",
+   "required": true,
+   "seconds": 0.7
+  },
+  {
+   "name": "Studio MCP server",
+   "ok": true,
+   "detail": "our own MCP server started, answered a call and offers 7 tools",
+   "required": false,
+   "seconds": 3.2
+  },
+  {
+   "name": "Git and GitHub",
+   "ok": true,
+   "detail": "GitHub repository answers",
+   "required": false,
+   "seconds": 0.8
+  },
+  {
+   "name": "Node.js",
+   "ok": true,
+   "detail": "v22.24.0",
+   "required": false,
+   "seconds": 0.0
+  },
+  {
+   "name": "Phone preview (three.js)",
+   "ok": true,
+   "detail": "three.js revision 188 loads",
+   "required": false,
+   "seconds": 0.1
+  },
+  {
+   "name": "Graphics card",
+   "ok": false,
+   "detail": "no graphics card here; rendering uses the processor and is slow",
+   "required": false,
+   "seconds": 0.0
+  }
+ ],
+ "ready": true
+}

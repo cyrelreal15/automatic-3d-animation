@@ -1,0 +1,31 @@
+{
+ "title": "The Warm Mug",
+ "language": "en",
+ "format": "16:9",
+ "fps": 24,
+ "narrator": {"voice": {"engine": "kokoro", "id": "bm_fable"}},
+ "characters": {
+  "max": {"name": "Max", "about": "Jumps to conclusions, brave only when watched", "skin": "#f1ece4", "eyes": "#4a7fa8", "hair": {"style": "spiky", "color": "#3a2417"}, "top": {"style": "hoodie", "color": "#c2452d"}, "bottom": "pants", "shoes": "sneakers", "voice": {"engine": "kokoro", "id": "am_puck"}},
+  "ruby": {"name": "Ruby", "about": "Notices everything, says half of it", "skin": "#c98d63", "eyes": "#5a3a1e", "lashes": true, "body": {"height": 1.64}, "hair": {"style": "ponytail", "color": "#1d1210"}, "top": {"style": "jacket", "color": "#2f5d62", "cloth": "denim"}, "bottom": {"style": "skirt", "color": "#333a56"}, "shoes": {"style": "boots", "color": "#6b4a35"}, "voice": {"engine": "kokoro", "id": "af_bella"}}
+ },
+ "scenes": [
+  {"id": "outside", "place": "house", "time": "night", "mood": "suspense",
+   "cast": {"max": {"at": [-0.6, -1.2], "yaw": 180, "emotion": "nervous"}, "ruby": {"at": [0.6, -1.0], "yaw": 180, "emotion": "suspense"}},
+   "props": {"torch": {"kind": "flashlight", "held_by": "ruby"}},
+   "shots": [
+    {"id": "gate", "camera": {"size": "WS", "move": "push"}, "lines": [{"who": "narrator", "text": "Nobody has lived in this house for ten years. So who switched on the kitchen light?", "emotion": "suspense"}]},
+    {"id": "dare", "lines": [{"who": "max", "text": "We knock, we run, we never speak of it again.", "emotion": "nervous", "to": "ruby"}, {"who": "ruby", "text": "Or we go inside.", "emotion": "confident", "to": "max"}]}
+   ]},
+  {"id": "kitchen", "place": "kitchen", "time": "night", "mood": "suspense",
+   "cast": {"max": {"at": [-0.9, -1.2], "emotion": "fear"}, "ruby": {"at": [0.7, -1.1], "emotion": "curious"}},
+   "props": {"mug": {"on": "table"}},
+   "shots": [
+    {"id": "table", "camera": {"size": "WS", "move": "crane"}, "lines": [{"who": "ruby", "text": "One plate. One chair pulled out. One mug.", "emotion": "curious"}]},
+    {"id": "lift_mug", "do": [{"who": "max", "a": "pick_up", "prop": "mug"}]},
+    {"id": "still_warm", "lines": [{"who": "max", "text": "Ruby, it's still warm!", "emotion": "shock", "amount": 1.0}]},
+    {"id": "sip", "do": [{"who": "max", "a": "drink"}], "lines": [{"who": "ruby", "text": "Did you just drink the evidence?", "emotion": "angry", "at": 2.1, "to": "max"}]},
+    {"id": "confess", "camera": {"size": "MCU", "on": "max"}, "lines": [{"who": "max", "text": "It's cocoa... with cinnamon. The way Grandma used to make it.", "emotion": "sad", "amount": 1.0}], "sfx": [{"sound": "creak", "at": 4.6, "vol": 0.8}]},
+    {"id": "turn", "camera": {"size": "TWO"}, "do": [{"who": "max", "a": "place", "prop": "mug", "on": "table"}, {"who": "ruby", "a": "react", "at": 0.6, "emotion": "shock"}], "lines": [{"who": "narrator", "text": "And upstairs, someone began to hum her song.", "emotion": "suspense", "at": 1.8}]}
+   ]}
+ ]
+}
